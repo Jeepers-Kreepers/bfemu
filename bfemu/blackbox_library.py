@@ -33,18 +33,35 @@ def blob_digest(path: Path, size: int) -> str:
     return digest.hexdigest()
 
 
+def bundled_path(entry: dict) -> Path | None:
+    relative = entry.get("bundled")
+    if not relative:
+        return None
+    # Manifest paths are repository-relative, never user-supplied HTTP paths.
+    return Path(__file__).resolve().parent.parent / relative
+
+
 def verified(root: Path, entry: dict) -> bool:
-    path = file_path(root, entry)
-    try:
-        return path.stat().st_size == entry["size"] and blob_digest(path, entry["size"]) == entry["blob"]
-    except OSError:
-        return False
+    for path in (bundled_path(entry), file_path(root, entry)):
+        if path is None:
+            continue
+        try:
+            if path.stat().st_size == entry["size"] and blob_digest(path, entry["size"]) == entry["blob"]:
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def download(root: Path, key: str) -> Path:
     entry = BY_ID.get(key)
     if not entry or not entry["size"]:
         raise ValueError("Неизвестный или пустой файл")
+    included = bundled_path(entry)
+    if included is not None:
+        if not verified(root, entry):
+            raise ValueError("Встроенный файл отсутствует или не прошёл проверку Git blob")
+        return included
     if not _lock.acquire(blocking=False):
         raise RuntimeError("Другая загрузка уже выполняется")
     try:

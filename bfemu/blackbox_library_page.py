@@ -27,10 +27,14 @@ def page(root: Path, nav: str, nav_style: str, build: str) -> str:
                 continue
             name = escape(entry["path"])
             ready = verified(root, entry)
+            bundled = bool(entry.get("bundled"))
             action = (f'<a class="download local" href="/blackbox-library/download/{entry["id"]}">'
-                      f'{"Скачать снова" if ready else "Скачать BBL/BFL"}</a>')
+                      f'{"Скачать из проекта" if bundled else ("Скачать снова" if ready else "Скачать BBL/BFL")}</a>')
+            status = ("включён в Git · SHA-1 Git проверена" if bundled and ready else
+                      "ошибка встроенного файла" if bundled else
+                      "сохранён локально · SHA-1 Git проверена" if ready else "доступен по запросу")
             rows.append(f'<tr><td><code>{name}</code></td><td>{entry["size"] / 1048576:.1f} МиБ</td>'
-                        f'<td>{"сохранён локально · SHA-1 Git проверена" if ready else "доступен по запросу"}</td>'
+                        f'<td>{status}</td>'
                         f'<td>{action}</td></tr>')
         cards.append(f'<section class=card><h2><a href="https://github.com/{escape(repo)}">{escape(repo)}</a></h2>'
                      f'<p>{labels[repo]}</p><p class=source>Закреплённая версия: '

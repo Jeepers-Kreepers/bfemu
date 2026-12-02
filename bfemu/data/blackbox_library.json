@@ -5,7 +5,8 @@
     "revision": "0e80549993ac343b401f7c8e274347e8d3d1669b",
     "path": "20250907/20250907_aosmini_00.bbl",
     "size": 23605476,
-    "blob": "1a9a7cc45807bd433438294eb46f211a7d697745"
+    "blob": "1a9a7cc45807bd433438294eb46f211a7d697745",
+    "bundled": "sample_bbl/real_library/pichim/20250907_aosmini_00.bbl"
   },
   {
     "id": "a6bedabfaa1dc3fb",
@@ -61,7 +62,8 @@
     "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
     "path": "13_9_2026_bfl/LOG00002.BFL",
     "size": 3914657,
-    "blob": "d671c097833085de8f842e81e2ba82088b488d23"
+    "blob": "d671c097833085de8f842e81e2ba82088b488d23",
+    "bundled": "sample_bbl/real_library/aprskalo1/13_9_2026_LOG00002.BFL"
   },
   {
     "id": "c7106830bd25da46",

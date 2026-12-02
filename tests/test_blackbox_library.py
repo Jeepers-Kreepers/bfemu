@@ -16,6 +16,16 @@ def test_manifest_has_two_pinned_sources_and_skips_empty_files():
     assert any(entry["size"] == 0 for entry in library.ENTRIES)
 
 
+def test_selected_verified_examples_are_tracked_and_download_without_network(tmp_path, monkeypatch):
+    selected = [entry for entry in library.ENTRIES if entry.get("bundled")]
+    assert len(selected) == 2
+    for entry in selected:
+        bundled = library.bundled_path(entry)
+        assert bundled is not None and bundled.is_file()
+        assert library.verified(tmp_path, entry)
+        assert library.download(tmp_path, entry["id"]) == bundled
+
+
 def test_git_blob_hash_and_atomic_local_download(tmp_path, monkeypatch):
     data = b"H Product:Blackbox flight data recorder\n"
     entry = {
@@ -82,6 +92,6 @@ def test_catalog_page_documents_study_scope(tmp_path):
     assert "pichim/bf_controller_tuning" in html
     assert "aprskalo1/betaflight-blackbox-analyzer" in html
     assert "не пересчитывает её" in html
-    assert "SHA-1 Git проверена" not in html
+    assert "включён в Git · SHA-1 Git проверена" in html
     assert all(entry["id"] in html for entry in library.ENTRIES if entry["size"])
 
