@@ -8,9 +8,10 @@ from __future__ import annotations
 import ast
 import struct
 
-from bfemu.fc import (MSP2_SEND_DSHOT_COMMAND, MSP2_SET_MOTOR_OUTPUT_REORDERING, MSP_ANALOG,
-                      MSP_BOARD_INFO, MSP_COMP_GPS, MSP_GPS_SV_INFO, MSP_RAW_GPS, MSP_RC,
-                      MSP_SET_RAW_RC, MSP_SET_RC_TUNING, MSP_STATUS, MSP_STATUS_EX, MSP_VTX_CONFIG,
+from bfemu.fc import (MSP2_SEND_DSHOT_COMMAND, MSP2_SET_MOTOR_OUTPUT_REORDERING,
+                      MSP_CALCULATE_SIMPLIFIED_DTERM, MSP_CALCULATE_SIMPLIFIED_GYRO, MSP_ANALOG,
+                      MSP_BOARD_INFO, MSP_COMP_GPS, MSP_FILTER_CONFIG, MSP_GPS_SV_INFO, MSP_RAW_GPS, MSP_RC,
+                      MSP_SET_FILTER_CONFIG, MSP_SET_RAW_RC, MSP_SET_RC_TUNING, MSP_STATUS, MSP_STATUS_EX, MSP_VTX_CONFIG,
                       VirtualFC)
 
 
@@ -44,6 +45,35 @@ def test_all_handlers_are_callable(fc):
 def test_unknown_code_answers_empty_instead_of_timeout(fc):
     """Неизвестный код не игнорируется: Configurator получает пустой ответ, а не таймаут."""
     assert fc.handle(0x7FFE, b"", 1) == b""
+
+
+def test_simplified_filter_calculate_is_preview_and_does_not_reenable_manual_bypass(fc):
+    """Calculate endpoints return proposed filters but must not apply them to live settings."""
+    fc.settings["simplified_gyro_filter"] = 1
+    fc.settings["simplified_dterm_filter"] = 1
+    before = {name: fc.settings[name] for name in (
+        "gyro_lpf1_static_hz", "gyro_lpf2_static_hz", "gyro_lpf1_dyn_min_hz", "gyro_lpf1_dyn_max_hz",
+        "dterm_lpf1_static_hz", "dterm_lpf2_static_hz", "dterm_lpf1_dyn_min_hz", "dterm_lpf1_dyn_max_hz",
+    )}
+    # Configurator asks for a preview with LPF1 set to zero before it persists the changes.
+    # The old handler ignored these proposed filter bytes and echoed/recalculated live settings.
+    proposed = bytes([1, 100]) + bytes(8) + bytes(8)
+    gyro_preview = fc.handle(MSP_CALCULATE_SIMPLIFIED_GYRO, proposed, 1)
+    dterm_preview = fc.handle(MSP_CALCULATE_SIMPLIFIED_DTERM, proposed, 1)
+
+    assert len(gyro_preview) == len(dterm_preview) == 18
+    assert int.from_bytes(gyro_preview[2:4], "little") == 0
+    assert int.from_bytes(dterm_preview[2:4], "little") == 0
+    assert {name: fc.settings[name] for name in before} == before
+
+    # Persist the same disabled state via the Configurator's 49-byte filter-config command.
+    filters = bytearray(fc.handle(MSP_FILTER_CONFIG, b"", 1))
+    filters[20:22] = b"\x00\x00"       # gyro LPF1 static cutoff
+    filters[29:33] = b"\x00\x00\x00\x00"  # gyro LPF1 dynamic range
+    fc.handle(MSP_SET_FILTER_CONFIG, filters, 1)
+    readback = fc.handle(MSP_FILTER_CONFIG, b"", 1)
+    assert int.from_bytes(readback[20:22], "little") == 0
+    assert int.from_bytes(readback[29:33], "little") == 0
 
 
 def test_status_ex_layout(fc):

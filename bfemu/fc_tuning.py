@@ -335,26 +335,43 @@ class TuningMixin:
     def _h_calculate_simplified_gyro(self, w, r):
         """MSP_CALCULATE_SIMPLIFIED_GYRO (143): пересчитать фильтры гироскопа по мультипликатору."""
         d = bytes(r.rest())
-        saved = {n: self.settings.get(n) for n in ("simplified_gyro_filter", "simplified_gyro_filter_multiplier")}
-        if len(d) >= 18:
-            self.settings["simplified_gyro_filter"] = 1 if d[0] else 0
-            self.settings["simplified_gyro_filter_multiplier"] = d[1]
-        self._calculate_simplified_gyro_filters()
-        w.raw(self._simplified_gyro_bytes())
-        for name, value in saved.items():
-            self.settings[name] = value
+        # MSP_CALCULATE_* — preview only. Betaflight calculates into a temporary
+        # gyroConfig_t; do not let the slider preview overwrite live filter settings
+        # (for example, a gyro_lpf1_static_hz=0 explicitly disabled in the UI).
+        names = ("simplified_gyro_filter", "simplified_gyro_filter_multiplier",
+                 "gyro_lpf1_static_hz", "gyro_lpf2_static_hz",
+                 "gyro_lpf1_dyn_min_hz", "gyro_lpf1_dyn_max_hz")
+        saved = {name: self.settings.get(name) for name in names}
+        try:
+            if len(d) >= 18:
+                self.settings["simplified_gyro_filter"] = 1 if d[0] else 0
+                self.settings["simplified_gyro_filter_multiplier"] = d[1]
+                for name, offset in (("gyro_lpf1_static_hz", 2), ("gyro_lpf2_static_hz", 4),
+                                     ("gyro_lpf1_dyn_min_hz", 6), ("gyro_lpf1_dyn_max_hz", 8)):
+                    self.settings[name] = int.from_bytes(d[offset:offset + 2], "little")
+            self._calculate_simplified_gyro_filters()
+            w.raw(self._simplified_gyro_bytes())
+        finally:
+            self.settings.update(saved)
 
     def _h_calculate_simplified_dterm(self, w, r):
-        """MSP_CALCULATE_SIMPLIFIED_DTERM (144): пересчитать D-term фильтры по мультипликатору."""
+        """MSP_CALCULATE_SIMPLIFIED_DTERM (144): preview без записи фильтров в FC."""
         d = bytes(r.rest())
-        saved = {n: self.settings.get(n) for n in ("simplified_dterm_filter", "simplified_dterm_filter_multiplier")}
-        if len(d) >= 18:
-            self.settings["simplified_dterm_filter"] = 1 if d[0] else 0
-            self.settings["simplified_dterm_filter_multiplier"] = d[1]
-        self._calculate_simplified_dterm_filters()
-        w.raw(self._simplified_dterm_bytes())
-        for name, value in saved.items():
-            self.settings[name] = value
+        names = ("simplified_dterm_filter", "simplified_dterm_filter_multiplier",
+                 "dterm_lpf1_static_hz", "dterm_lpf2_static_hz",
+                 "dterm_lpf1_dyn_min_hz", "dterm_lpf1_dyn_max_hz")
+        saved = {name: self.settings.get(name) for name in names}
+        try:
+            if len(d) >= 18:
+                self.settings["simplified_dterm_filter"] = 1 if d[0] else 0
+                self.settings["simplified_dterm_filter_multiplier"] = d[1]
+                for name, offset in (("dterm_lpf1_static_hz", 2), ("dterm_lpf2_static_hz", 4),
+                                     ("dterm_lpf1_dyn_min_hz", 6), ("dterm_lpf1_dyn_max_hz", 8)):
+                    self.settings[name] = int.from_bytes(d[offset:offset + 2], "little")
+            self._calculate_simplified_dterm_filters()
+            w.raw(self._simplified_dterm_bytes())
+        finally:
+            self.settings.update(saved)
 
     def _h_validate_simplified_tuning(self, w, r):
         """MSP_VALIDATE_SIMPLIFIED_TUNING (145): 3 байта — совпадают ли PID/фильтры с ползунками.
