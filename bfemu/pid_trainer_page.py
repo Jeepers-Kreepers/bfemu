@@ -12,6 +12,7 @@ label{display:block;color:#adb8c7;font-size:13px;margin-bottom:5px}select,input,
 .field{margin-bottom:16px}.gain{display:grid;grid-template-columns:55px 1fr 64px;gap:8px;align-items:center;margin:12px 0}.gain b{color:#65d6b3}.gain input[type=range]{width:100%;padding:0;accent-color:#65d6b3}.gain input[type=number]{width:100%;padding:6px}.actions{display:flex;gap:8px;flex-wrap:wrap}
 .small{font-size:12px;color:#a8b3c2}.status{min-height:2em;margin-top:10px;color:#9bdcc8}.status.error{color:#ffb4a9}.sitl-warning{border-left:3px solid #e3b45b;background:#302719;color:#f0d19e;padding:9px 11px;border-radius:0 6px 6px 0}.sitl-warning:empty{display:none}.chart{width:100%;height:280px;display:block;background:#0d1117;border:1px solid #30363d;border-radius:8px}.chart.terms{height:150px}.term-chart{margin:14px 0}.term-chart h3{font-size:14px;margin:0 0 6px}.chart.result{height:190px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;margin:8px 0 14px;color:#a8b3c2}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.reference-line{display:inline-block;width:18px;border-top:1px solid #8ec5ff;vertical-align:middle;margin-right:5px}.metric-marker{display:inline-block;height:15px;border-left:2px dashed;vertical-align:middle;margin-right:7px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:18px 0}.metric{background:#0d1117;padding:12px;border-radius:8px}.metric strong{display:block;font-size:20px;color:#e6edf3}.metric span{font-size:12px;color:#a8b3c2}details{border-top:1px solid #30363d;padding:10px 0}summary{cursor:pointer;font-weight:600}li{margin:6px 0;color:#a8b3c2}code{color:#8de3c4}
 .sitl-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin:12px 0}.sitl-controls .field{margin:0}.sitl-controls input[type=range]{width:100%;padding:0;accent-color:#65d6b3}.sitl-checks{display:flex;gap:8px 16px;flex-wrap:wrap;margin:8px 0 14px}.sitl-checks label{display:flex;align-items:center;gap:5px;margin:0;cursor:pointer}.sitl-checks input{margin:0;accent-color:#65d6b3}.sitl-controls button{align-self:end}
+.pair-document{background:#10171f;color:#e9f2f4;border:1px solid #30363d;border-radius:8px;padding:24px;overflow-wrap:anywhere}.pair-document h1{font-size:26px}.pair-document h2{margin-top:2em}.pair-document section,.pair-document article{background:#192530;border:1px solid #344757;border-radius:10px;padding:16px;margin:16px 0}.pair-document p{color:#cad5db}.pair-document svg{display:block;width:100%;height:auto;background:#0e171f}.pair-document svg text{fill:#cad5db;font:12px system-ui}.pair-document .legend{display:flex;gap:20px;flex-wrap:wrap}.pair-document table{border-collapse:collapse;width:100%}.pair-document th,.pair-document td{text-align:left;padding:9px;border-bottom:1px solid #344757}.pair-document pre{white-space:pre-wrap;overflow-wrap:anywhere}.pair-document .ok{color:#80dfbe}.pair-document .warning{color:#ffbf8a}
 .analysis{position:sticky;top:80px;min-width:0}.analysis-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.analysis-head h2{margin:3px 0}.analysis-head button{font-size:12px;padding:6px 9px}.analysis-intro{font-size:12px;color:#a8b3c2}.analysis-feed{max-height:65vh;overflow:auto;margin-top:14px;padding-right:3px}.analysis-empty{padding:18px 12px;border:1px dashed #465362;border-radius:9px;color:#a8b3c2;font-size:13px}.analysis-entry{border:1px solid #364653;border-radius:10px;background:#0d1117;margin-bottom:10px;padding:12px}.analysis-entry summary{font-size:13px;color:#e6edf3;cursor:pointer}.analysis-entry details{border:0;padding:0}.analysis-entry .meta{font-size:11px;color:#8b949e;margin:5px 0 10px}.analysis-entry p{font-size:12px;line-height:1.45;margin:6px 0}.analysis-entry h3{font-size:12px;color:#e6edf3;margin:12px 0 4px}.analysis-entry ul{padding-left:18px;margin:5px 0}.analysis-entry li{font-size:12px;line-height:1.45;margin:8px 0;color:#b6c3d0}.analysis-entry li strong{color:#e6edf3}.analysis-entry .risk{border-left:2px solid #e3b45b;padding-left:9px;color:#f0d19e}.analysis-entry .reading{border-left:3px solid #8194a8;padding:8px 9px;background:#1c2630;color:#c6d3df;border-radius:0 6px 6px 0}.analysis-entry .reading.positive{border-color:#6ee7a1;background:#102c20;color:#a7f3c4}.analysis-entry .reading.negative{border-color:#ff7b82;background:#351c20;color:#ffc0c4}.analysis-entry .reading strong{font-weight:700;color:inherit}.analysis-entry .muted{color:#8b949e}.analysis-footer{font-size:11px;color:#8b949e;margin-top:10px}@media(max-width:1200px){.layout{grid-template-columns:minmax(260px,300px) minmax(0,1fr)}.analysis{position:static;grid-column:1/-1}.analysis-feed{max-height:none}}@media(max-width:800px){main{padding:18px}.layout{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.chart{height:240px}}
 __NAV_STYLE__
 </style></head><body>__NAV__<main>
@@ -38,7 +39,7 @@ __NAV_STYLE__
 <p class="small">Параметры порыва используются только в сценарии возмущения. Порыв задаётся постоянным моментом, а не расчётом аэродинамики. При порыве стики по центру; при ступени стик 1650. В обоих сценариях газ 1400, кадр 4 мс. Плоская земля удерживает аппарат до взлёта, воздух тормозит движение. Для сопротивления взят пример ArduPilot: площадь × коэффициент 0,175 м², плотность 1,225 кг/м³; затухание вращения задано по тому же примеру. Это не измерения Build 03. Остальные настройки и фильтры SITL заводские.</p>
 <div class="actions"><button class="primary" id="pair-run">Сравнить настройки в Betaflight SITL</button><a id="pair-download" hidden download="betaflight-pair-report.html">Скачать отчёт</a></div>
 <p class="status" id="pair-status" role="status" aria-live="polite">Результат появится здесь после проверки повторов.</p><p class="small"><a id="pair-technical-link" href="#technical-information">Технические сведения</a> находятся внизу страницы.</p>
-<iframe id="pair-report" title="Отчёт парного сравнения Betaflight SITL" sandbox hidden style="width:100%;height:900px;border:1px solid #30363d;border-radius:8px"></iframe></section>
+<div id="pair-report" class="pair-document" role="region" aria-label="Отчёт парного сравнения Betaflight SITL" hidden></div></section>
 <section class="card"><div class="eyebrow">Betaflight 4.5.4 SITL · штатный эксперимент</div><h2>Отклик с применёнными PID</h2>
 <p class="sitl-warning">Этот эксперимент ещё не использует проверяемый lockstep: повторяемость не подтверждена, поэтому разницу двух запусков нельзя считать эффектом настройки. Парный lockstep-эксперимент расположен в отдельном блоке выше.</p>
 <p>Сценарий и ось выбираются в верхней части страницы. Эксперимент передаёт P, I и D Max выбранной оси в отдельный SITL и проверяет их обратным чтением MSP. В сценарии высокого газа также передаются и проверяются режим, коэффициент и порог TPA. Остальные PID-настройки и фильтры остаются заводскими, даже если они изменены в тренажёре.</p>
@@ -94,7 +95,7 @@ __NAV_STYLE__
 <p>Отчёт парного эксперимента использует реальный код Betaflight SITL. Учебная модель в отдельном блоке рассчитывает собственные безразмерные сигналы; их значения отличаются от данных Blackbox.</p>
 <p>Штатный эксперимент SITL не использует lockstep и может давать различающиеся результаты. Его график показывает скорость тела модели, а не данные MSP-гироскопа.</p>
 <p id="pair-technical-empty">После парного сравнения здесь появятся условия, версия и хеш сборки, способ записи данных и допуски.</p>
-<iframe id="pair-technical-report" title="Технические сведения парного сравнения" sandbox hidden style="width:100%;height:500px;border:1px solid #30363d;border-radius:8px"></iframe>
+<div id="pair-technical-report" class="pair-document" role="region" aria-label="Технические сведения парного сравнения" hidden></div>
 </details></section>
 </main><script>
 const $=id=>document.getElementById(id), terms=['p','i','d']; let baseline=null, dirty=false, conflict=false, latest=null, saved=null, busy=false;
@@ -222,8 +223,45 @@ function observeAnalysis(data,scenario){const previous=observed;observed={profil
  if(analysisTimer)clearTimeout(analysisTimer);analysisTimer=setTimeout(async()=>{await refresh();flushAnalysis()},400)}
 $('analysis-clear').onclick=()=>{if(analysisTimer)clearTimeout(analysisTimer);analysisTimer=null;pendingAnalysis=null;$('analysis-feed').replaceChildren(element('div','Лента очищена. Новые применённые изменения появятся здесь.','analysis-empty'))};
 $('pair-technical-link').onclick=()=>{$('technical-details').open=true};
+// Отчёт отображается в странице, без больших srcdoc и без активного HTML.
+// Разрешены только элементы и атрибуты статического отчёта; ссылки, скрипты,
+// обработчики событий, foreignObject и внешние ресурсы не переносятся.
+function reportFragment(markup){
+ const template=document.createElement('template');template.innerHTML=markup;
+ const htmlTags=new Set(['article','section','h1','h2','h3','p','div','span','i','strong','em','table','tbody','thead','tr','th','td','details','summary','pre','code']);
+ const svgTags=new Set(['svg','path','polyline','line','text','title']);
+ const svgAttrs=new Set(['viewBox','d','points','x','y','x1','x2','y1','y2','stroke','fill','stroke-width','stroke-dasharray','stroke-dashoffset','text-anchor']);
+ const svgNS='http://www.w3.org/2000/svg';
+ function copy(node){
+  if(node.nodeType===3)return document.createTextNode(node.nodeValue);
+  if(node.nodeType!==1)return null;
+  const isSvg=node.namespaceURI===svgNS,name=node.localName;
+  if(!(isSvg?svgTags:htmlTags).has(name))return null;
+  const element=isSvg?document.createElementNS(svgNS,name):document.createElement(name);
+  for(const attr of node.attributes){
+   const key=attr.name,value=attr.value;
+   if(key==='class'&&/^(?:ok|warning|legend|peak-marker|event-marker)$/.test(value))element.setAttribute(key,value);
+   else if((key==='aria-label'||key==='aria-hidden'||key==='role')&&value.length<500)element.setAttribute(key,value);
+   else if(isSvg&&svgAttrs.has(key)){
+    const valid=(key==='stroke'||key==='fill')?/^(?:none|#[0-9a-f]{3,8})$/i.test(value):key==='text-anchor'?/^(?:start|middle|end)$/.test(value):key==='d'?/^[MmLlHhVvZz0-9.,+\-\s]+$/.test(value):/^[0-9.,+\-\s]+$/.test(value);
+    if(valid)element.setAttribute(key,value);
+   }
+   else if(!isSvg&&key==='style'&&(/^(?:color:#[0-9a-f]{6})$/i.test(value)||/^display:inline-block;width:1\.4em;border-top:2px dashed #[0-9a-f]{6};vertical-align:middle$/i.test(value)))element.setAttribute(key,value);
+  }
+  for(const child of node.childNodes){const clean=copy(child);if(clean)element.append(clean)}
+  return element;
+ }
+ const fragment=document.createDocumentFragment();
+ for(const node of template.content.childNodes){const clean=copy(node);if(clean)fragment.append(clean)}
+ return fragment;
+}
+function showPairReport(target,markup,requireHeading=false){
+ const fragment=reportFragment(markup);
+ if(!fragment.firstElementChild||(requireHeading&&!fragment.querySelector('h1')))throw Error('Отчёт получен, но его содержимое не удалось отобразить. Воспользуйтесь ссылкой «Скачать отчёт».');
+ target.replaceChildren(fragment);target.hidden=false;
+}
 let pairReportUrl=null;
-$('pair-run').onclick=async()=>{const button=$('pair-run'),status=$('pair-status'),frame=$('pair-report'),download=$('pair-download'),technical=$('pair-technical-report'),technicalEmpty=$('pair-technical-empty');button.disabled=true;frame.hidden=true;download.hidden=true;frame.srcdoc='';technical.srcdoc='';technical.hidden=true;technicalEmpty.hidden=false;if(pairReportUrl){URL.revokeObjectURL(pairReportUrl);pairReportUrl=null}status.className='status';try{
+$('pair-run').onclick=async()=>{const button=$('pair-run'),status=$('pair-status'),frame=$('pair-report'),download=$('pair-download'),technical=$('pair-technical-report'),technicalEmpty=$('pair-technical-empty');button.disabled=true;frame.hidden=true;download.hidden=true;frame.replaceChildren();technical.replaceChildren();technical.hidden=true;technicalEmpty.hidden=false;if(pairReportUrl){URL.revokeObjectURL(pairReportUrl);pairReportUrl=null}status.className='status';try{
  if(!baseline||dirty||conflict||formDirty||formConflict||writeBusy)throw Error('Сначала примените или отмените изменённые настройки и дождитесь синхронизации FC.');
  const term=$('pair-term').value,value=Number($('pair-value').value),before={...baseline.values};
  if($('pair-value').value===''||!Number.isInteger(value)||value<0||value>250||!terms.includes(term))throw Error('Введите целое значение от 0 до 250.');
@@ -235,8 +273,9 @@ $('pair-run').onclick=async()=>{const button=$('pair-run'),status=$('pair-status
  const response=await fetch('/api/pid-trainer/lockstep',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot)}),data=await response.json();
  if(!response.ok)throw Error(data.error||'Не удалось выполнить эксперимент.');
  if(!['reproducible','not_reproducible'].includes(data.status)||typeof data.html!=='string'||typeof data.technical_html!=='string'||!data.html.endsWith('</body></html>'))throw Error('Некорректный отчёт эксперимента.');
- frame.srcdoc=data.html;frame.hidden=false;const technicalDoc='<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>body{font:15px/1.5 system-ui;background:#0d1117;color:#e6edf3;padding:16px}p{color:#c4d0df}pre{white-space:pre-wrap;overflow-wrap:anywhere}code{overflow-wrap:anywhere}</style></head><body>'+data.technical_html+'</body></html>';technical.srcdoc=technicalDoc;technical.hidden=false;technicalEmpty.hidden=true;const fullReport=data.html.replace('</body></html>','<details id="pair-technical"><summary>Технические сведения</summary>'+data.technical_html+'</details></body></html>');pairReportUrl=URL.createObjectURL(new Blob([fullReport],{type:'text/html;charset=utf-8'}));download.href=pairReportUrl;download.hidden=false;
+ const fullReport=data.html.replace('</body></html>','<details id="pair-technical"><summary>Технические сведения</summary>'+data.technical_html+'</details></body></html>');pairReportUrl=URL.createObjectURL(new Blob([fullReport],{type:'text/html;charset=utf-8'}));download.href=pairReportUrl;download.hidden=false;
+ showPairReport(frame,data.html,true);showPairReport(technical,data.technical_html);technicalEmpty.hidden=true;
  status.className=data.status==='reproducible'?'status':'status error';status.textContent=data.status==='reproducible'?'Повторы в заданном допуске.':'Результат не воспроизводится. Сравнение настройки недоступно.';
- }catch(error){status.className='status error';status.textContent='Результат не воспроизводится: '+error.message}finally{button.disabled=false}};
+ }catch(error){status.className='status error';status.textContent=pairReportUrl?'Отчёт получен, но его не удалось показать на странице. Скачайте отчёт. '+error.message:'Эксперимент не завершён: '+error.message}finally{button.disabled=false}};
 window.addEventListener('resize',drawAll);refresh(true);setInterval(()=>refresh(),1200);
 </script></body></html>'''
