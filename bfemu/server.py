@@ -32,6 +32,7 @@ from . import __build__ as _BUILD, __tx_page__ as _TX_PAGE_VERSION
 from . import pages as _pages
 from . import pid_trainer as _pid_trainer
 from . import pid_analysis as _pid_analysis
+from . import blackbox_example as _blackbox_example
 from .pid_trainer_page import PID_TRAINER_PAGE as _PID_TRAINER_PAGE
 from .sitl_data_page import SITL_DATA_PAGE as _SITL_DATA_PAGE
 from .aircraft_page import aircraft_page as _aircraft_page
@@ -768,6 +769,20 @@ class HttpMonitor:
                                            _BUILD, self.server.server_address[1], _tcp_port()).encode()
                     self._send(body, "text/html; charset=utf-8")
                     return
+                if path == "/samples/real-flight.BBL":
+                    data = _blackbox_example.example_bytes()
+                    if data is None:
+                        self._send("Образец отсутствует или его контрольная сумма не совпадает.".encode(),
+                                   "text/plain; charset=utf-8", 404)
+                        return
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header("Content-Length", str(len(data)))
+                    self.send_header("Content-Disposition", f'attachment; filename="{_blackbox_example.DOWNLOAD_NAME}"')
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
                 if path == "/msc":
                     page = self._msc_page() \
                         .replace("__NAV_STYLE__", _pages.NAV_STYLE) \
@@ -1222,6 +1237,25 @@ class HttpMonitor:
                 """Содержимое «флеша» так, как его увидел бы компьютер: файлами по пролётам."""
                 return fc.blackbox.files()
 
+            def _real_blackbox_card(self):
+                if _blackbox_example.example_bytes() is None:
+                    return ("<div class=card><h2>Пример реального полёта</h2><p>Образец отсутствует "
+                            "или не прошёл проверку контрольной суммы. Обновите полную копию проекта.</p></div>")
+                return ("<div class=card><h2>Пример реального полёта для анализа фильтров</h2>"
+                        "<p><a href=\"/samples/real-flight.BBL\">Скачать исходный BBL-файл реального полёта</a> "
+                        "(5 755 136 Б, Betaflight 4.3.1, 5″, 4S; имя взято из исходного файла).</p>"
+                        "<p>Файл из sample_bbl не изменён и не находится в эмулированном флеше: его содержимое "
+                        "не включается в BLACKBOX_ALL.BBL и не скачивается через MSP. Он остаётся доступен "
+                        "после очистки эмулированного флеша.</p>"
+                        "<p>В Blackbox Explorer откройте файл и выберите Log 1: в нём около 97 с данных; "
+                        "второй заголовок не содержит кадров. Приблизительная частота записи — 2 кГц. "
+                        "Debug mode GYRO_SCALED содержит данные по трём осям до программных фильтров, "
+                        "а gyroADC — после фильтрации. Сравните спектры одной оси на одном участке полёта.</p>"
+                        "<p>Высокочастотный анализ ограничен частотой записи и предшествующей обработкой датчика; "
+                        "снимок не показывает отдельно вклад каждого фильтра. Команды моторов не являются "
+                        "записанными оборотами, и полей RPM в этом логе нет. Настройки фильтров из лога "
+                        "относятся к тому аппарату, на котором он записан.</p></div>")
+
             def _msc_page(self):
                 f = fc
                 # «пролётов: 0» вместо «-1 пролётов», когда накопитель стёрт (в таблице файлов
@@ -1257,7 +1291,9 @@ __NAV__
  «флеша» видно файлами. {f.blackbox.used:,} Б занято, {flights}.</div>
 </header>
 <main>
- <div class=card><h2>Содержимое «флеша»</h2>
+ {self._real_blackbox_card()}
+ <div class=card><h2>Содержимое эмулированного «флеша»</h2>
+  <p class=warn>Шесть сценариев стандартного наполнения — синтетические демонстрационные данные модели, а не записи реального полёта. Они не подходят для настройки фильтров по реальным шумам.</p>
   <table><tr><th>файл</th><th>что это</th><th>размер</th><th>начало</th><th></th></tr>{rows}</table>
   <p class=sub><code>LOG0000N.BBL</code> — отдельный пролёт (каждый читается просмотрщиком
   и декодером blackbox_decode). <code>BLACKBOX_ALL.BBL</code> — то же, что вкладка пишет
@@ -1478,6 +1514,9 @@ __NAV__
                 )
                 bb_card = (
                     f"<div class=card><h2>Чёрный ящик (dataflash)</h2>"
+                    f"<div class=sub>Стандартное наполнение флеша — синтетические демонстрационные пролёты; "
+                    f"для изучения реальных шумов откройте <a href=\"/msc\">страницу Blackbox</a> "
+                    f"и скачайте отдельный пример реального полёта.</div>"
                     f"<div class=sub>занято <b>{bb['used']}</b> из {bb['size']} байт, "
                     f"секторов {bb['sectors']}, свободно {bb['free']} · запись "
                     f"{(('1/' + str(bb['p_interval'])) if bb['p_interval'] else '1') + ' цикла'}"

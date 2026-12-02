@@ -570,3 +570,60 @@ def test_pid_sitl_forwards_rc_scenarios(fc, monitor, monkeypatch, scenario):
         assert post(url, {**payload, 'expected_tpa': stale})[0] == 409
         assert post(url, {**payload, 'expected_tpa': {'mode': True, 'rate': 40, 'breakpoint': 1500}})[0] == 400
         assert len(seen) == 1
+
+
+def test_real_blackbox_is_separate_and_unchanged_after_erase(fc, monitor):
+    from bfemu.blackbox_example import SHA256, SIZE
+    import hashlib
+
+    original = fc.blackbox.data
+    status, page = get(monitor + "/msc")
+    assert status == 200 and b"/samples/real-flight.BBL" in page
+    assert "синтетические" in page.decode()
+    status, data = get(monitor + "/samples/real-flight.BBL")
+    assert status == 200 and len(data) == SIZE
+    assert hashlib.sha256(data).hexdigest() == SHA256
+    assert fc.blackbox.data == original
+    fc.handle(MSP_DATAFLASH_ERASE, b"", 1)
+    assert fc.blackbox.used == 0
+    assert get(monitor + "/samples/real-flight.BBL") == (200, data)
+    assert b"/samples/real-flight.BBL" in get(monitor + "/msc")[1]
+
+
+def test_real_blackbox_missing_or_modified_is_not_served(fc, monitor, monkeypatch, tmp_path):
+    from bfemu import blackbox_example
+
+    sample = tmp_path / "sample.BBL"
+    sample.write_bytes(b"x" * blackbox_example.SIZE)
+    monkeypatch.setattr(blackbox_example, "candidates", lambda: [sample])
+    assert get(monitor + "/samples/real-flight.BBL")[0] == 404
+    assert b"/samples/real-flight.BBL" not in get(monitor + "/msc")[1]
+    sample.unlink()
+    assert get(monitor + "/samples/real-flight.BBL")[0] == 404
+
+
+def test_unindexed_six_foreign_logs_are_not_named_as_scenarios(tmp_path):
+    from bfemu.bb_scenarios import BlackboxStore
+    from bfemu.blackbox import BlackboxFlash
+
+    header = b"H Product:Blackbox flight data recorder\nH P interval:2\nH looptime:1000\n"
+    store = BlackboxStore(tmp_path / "flash.bin")
+    store._flash = BlackboxFlash(header * 6)
+    assert len(store.catalog()) == 6
+    assert all(not entry["title"] and not entry["key"] for entry in store.catalog())
+
+
+def test_rebuild_loads_its_index_without_guessing(tmp_path, monkeypatch):
+    from bfemu import bb_scenarios
+    from types import SimpleNamespace
+    from datetime import datetime
+
+    flight = SimpleNamespace(key="example", title="Сценарий", note="Модель", duration=1,
+                             start=datetime(2026, 1, 1),
+                             encode=lambda: b"H Product:Blackbox flight data recorder\nH P interval:2\n")
+    monkeypatch.setattr(bb_scenarios, "build_model", lambda: [flight])
+    monkeypatch.setattr(bb_scenarios, "recode", lambda *_a, **_kw: [flight])
+    store = bb_scenarios.BlackboxStore(tmp_path / "flash.bin")
+    store.rebuild(2)
+    assert store.catalog()[0]["title"] == "Сценарий"
+    assert store._index_source == store.index_path

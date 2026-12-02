@@ -808,9 +808,9 @@ class BlackboxStore:
             if self.path:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 flash.save(self.path)
-                self._index_source = self.path
             if self.index_path:
                 self.index_path.write_text(index_text, encoding="utf-8")
+                self._index_source = self.index_path
             self._log(f"[ЧЯ] чёрный ящик наполнен: {flash.used} Б, "
                       f"{len(flights)} логов, запись 1/{p_interval} цикла "
                       f"({1_000_000 // (p_interval * LOOPTIME_US)} Гц)"
@@ -850,12 +850,6 @@ class BlackboxStore:
             return [dict(entry) for entry in cached[1]]
         index = self._load_index()
         entries = scan_logs(self.data)
-        if not index and len(entries) == len(SCENARIOS):
-            # индекс потерялся (например, файл перенесли вручную) — подписываем пролёты
-            # стандартным набором эмулятора: порядок логов совпадает с порядком сценариев
-            index = {number: {"key": key, "title": title, "note": note}
-                     for number, (key, title, note, _duration, _script)
-                     in enumerate(SCENARIOS, 1)}
         for entry in entries:
             meta = index.get(entry["index"]) if index else None
             entry["title"] = (meta or {}).get("title", "")
