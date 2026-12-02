@@ -769,6 +769,40 @@ class HttpMonitor:
                                            _BUILD, self.server.server_address[1], _tcp_port()).encode()
                     self._send(body, "text/html; charset=utf-8")
                     return
+                if path == "/blackbox-library":
+                    from . import blackbox_library as _library
+                    from .blackbox_library_page import page as _library_page
+                    body = _library_page(_library.directory(fc), _pages.nav_html("library", _BUILD),
+                                         _pages.NAV_STYLE, _BUILD).encode()
+                    self._send(body, "text/html; charset=utf-8")
+                    return
+                if path.startswith("/blackbox-library/download/"):
+                    from . import blackbox_library as _library
+                    key = path.rsplit("/", 1)[-1]
+                    entry = _library.BY_ID.get(key)
+                    if entry is None or not entry["size"]:
+                        self._send(b"unknown Blackbox entry", "text/plain; charset=utf-8", 404)
+                        return
+                    try:
+                        file_path = _library.download(_library.directory(fc), key)
+                    except Exception as exc:
+                        self._send(("Не удалось загрузить запись: " + str(exc)).encode("utf-8"),
+                                   "text/plain; charset=utf-8", 502)
+                        return
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header("Content-Length", str(entry["size"]))
+                    filename = Path(entry["path"]).name.replace('"', "")
+                    self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    try:
+                        with file_path.open("rb") as stream:
+                            while chunk := stream.read(1024 * 1024):
+                                self.wfile.write(chunk)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
+                    return
                 if path == "/samples/real-flight.BBL":
                     data = _blackbox_example.example_bytes()
                     if data is None:

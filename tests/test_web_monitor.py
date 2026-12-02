@@ -58,6 +58,30 @@ def test_default_bind_is_localhost(fc):
     assert HttpMonitor(fc, 0).host == "127.0.0.1"
 
 
+def test_real_blackbox_library_catalog_is_reachable(monitor):
+    status, data = get(monitor + "/blackbox-library")
+    page = data.decode()
+    assert status == 200
+    assert "pichim/bf_controller_tuning" in page
+    assert "aprskalo1/betaflight-blackbox-analyzer" in page
+    assert "Download" not in page
+    assert "/blackbox-library/download/" in page
+    assert "не пересчитывает её" in page
+
+
+def test_real_blackbox_library_download_route(monitor, tmp_path, monkeypatch):
+    from bfemu import blackbox_library
+
+    entry = next(item for item in blackbox_library.ENTRIES if item["size"] > 0)
+    source = tmp_path / "verified.BBL"
+    source.write_bytes(b"verified recording")
+    monkeypatch.setitem(entry, "size", source.stat().st_size)
+    monkeypatch.setattr(blackbox_library, "download", lambda _root, key: source
+                        if key == entry["id"] else pytest.fail("ID was not allowlisted"))
+    status, data = get(monitor + "/blackbox-library/download/" + entry["id"])
+    assert status == 200 and data == b"verified recording"
+
+
 def test_craft_name_is_escaped(fc, monitor):
     """Имя дрона задаётся из CLI/Configurator — в разметку оно обязано попадать экранированным."""
     fc.cli_execute("set craft_name = <img src=x onerror=alert(1)>")

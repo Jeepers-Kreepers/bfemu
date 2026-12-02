@@ -26,3 +26,6 @@ dist/
 htmlcov/
 .pytest_cache/
 .ruff_cache/
+
+# Локальная библиотека сторонних записей: авторские данные скачиваются по запросу.
+blackbox_library/

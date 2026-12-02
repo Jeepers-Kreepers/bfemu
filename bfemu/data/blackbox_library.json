@@ -1,0 +1,274 @@
+[
+  {
+    "id": "95d1a269655f51de",
+    "repository": "pichim/bf_controller_tuning",
+    "revision": "0e80549993ac343b401f7c8e274347e8d3d1669b",
+    "path": "20250907/20250907_aosmini_00.bbl",
+    "size": 23605476,
+    "blob": "1a9a7cc45807bd433438294eb46f211a7d697745"
+  },
+  {
+    "id": "a6bedabfaa1dc3fb",
+    "repository": "pichim/bf_controller_tuning",
+    "revision": "0e80549993ac343b401f7c8e274347e8d3d1669b",
+    "path": "20250907/20250907_apex5_00.bbl",
+    "size": 27445556,
+    "blob": "c26f78cedbd44e4a53c0863c3082343fd83990ea"
+  },
+  {
+    "id": "f7dbec25d6a4f5ce",
+    "repository": "pichim/bf_controller_tuning",
+    "revision": "0e80549993ac343b401f7c8e274347e8d3d1669b",
+    "path": "20250907/20250907_flipmini_00.bbl",
+    "size": 22429840,
+    "blob": "821e9f5a8270aa0970b600fde2a7e2d726b134f9"
+  },
+  {
+    "id": "780ec7c0fc6cdd29",
+    "repository": "pichim/bf_controller_tuning",
+    "revision": "0e80549993ac343b401f7c8e274347e8d3d1669b",
+    "path": "20250908/20250908_flipmini_00.bbl",
+    "size": 25867717,
+    "blob": "87619b9ac996604d6cabebc05ea9eda5f22314b9"
+  },
+  {
+    "id": "3ba594a045ed4f11",
+    "repository": "pichim/bf_controller_tuning",
+    "revision": "0e80549993ac343b401f7c8e274347e8d3d1669b",
+    "path": "20250918/20250918_aosmini_00.bbl",
+    "size": 27831586,
+    "blob": "2e123f352041374478d14a9aabfac626155478c8"
+  },
+  {
+    "id": "f599fd04af8077f8",
+    "repository": "pichim/bf_controller_tuning",
+    "revision": "0e80549993ac343b401f7c8e274347e8d3d1669b",
+    "path": "20250918/20250918_aosmini_01.bbl",
+    "size": 30461813,
+    "blob": "b80554110a3c21d5603013a6e7c4c825517a0f0e"
+  },
+  {
+    "id": "9d7e37dcd9190bf5",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "13_9_2026_bfl/LOG00001.BFL",
+    "size": 8401324,
+    "blob": "0970bc2f52a22b3cefe7bb3447fa3e123ccfcac2"
+  },
+  {
+    "id": "65211958d93e2115",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "13_9_2026_bfl/LOG00002.BFL",
+    "size": 3914657,
+    "blob": "d671c097833085de8f842e81e2ba82088b488d23"
+  },
+  {
+    "id": "c7106830bd25da46",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "13_9_2026_bfl/LOG00003.BFL",
+    "size": 7740,
+    "blob": "7cf7722ef7359d206e3f7daa552061f05b6d6171"
+  },
+  {
+    "id": "d9898423a5351e02",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "13_9_2026_bfl/LOG00004.BFL",
+    "size": 11920202,
+    "blob": "3fd5408063d8746791aca42ffb4a498ac5a72729"
+  },
+  {
+    "id": "261e614fc379234b",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "13_9_2026_bfl/LOG00005.BFL",
+    "size": 51878,
+    "blob": "0cb16d852d523a72040262ddf909f759c835000f"
+  },
+  {
+    "id": "33c84abbfd96a725",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "13_9_2026_bfl/LOG00006.BFL",
+    "size": 10915593,
+    "blob": "c8a6c7dc056d92140700c2a62c2f881b5a636631"
+  },
+  {
+    "id": "333f63e789b362d1",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "13_9_2026_bfl/LOG00007.BFL",
+    "size": 13400078,
+    "blob": "750cda62f5ba2a9aa36455f58a07d5c6157c2e2d"
+  },
+  {
+    "id": "4fcdd3f737beafc7",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "15_9_2026_bfl/LOG00008.BFL",
+    "size": 9414070,
+    "blob": "316bf7f51744fd98ae6f44faf41dd01f5e11c9e6"
+  },
+  {
+    "id": "6a07f4bcf43149f2",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "15_9_2026_bfl/LOG00009.BFL",
+    "size": 4194304,
+    "blob": "d8bf48599be033a33fcf6edc56f79e30a90e37de"
+  },
+  {
+    "id": "1b034d6d6f2c98e3",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "15_9_2026_bfl/LOG00010.BFL",
+    "size": 79241,
+    "blob": "8118ead99c88dc0975231644e83038ec390df107"
+  },
+  {
+    "id": "7c279fa9916a9a5b",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "15_9_2026_bfl/LOG00011.BFL",
+    "size": 8738291,
+    "blob": "c6887e3d5563d62afc4a097230c53508b2aa293b"
+  },
+  {
+    "id": "0f2b7278387ee260",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "15_9_2026_bfl/LOG00013.BFL",
+    "size": 0,
+    "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+  },
+  {
+    "id": "ecdedc7a4d12bfea",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "15_9_2026_bfl/LOG00014.BFL",
+    "size": 0,
+    "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+  },
+  {
+    "id": "21b6eec9af02391f",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "20_9_2026_bfl/LOG00001.BFL",
+    "size": 29054,
+    "blob": "565834a17a03a9d8ee8fd1fb7ef6bb8e46396da4"
+  },
+  {
+    "id": "72eaf3534bdb5e74",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "20_9_2026_bfl/LOG00002.BFL",
+    "size": 11774209,
+    "blob": "574acf60a95f03e8a8984463b2f87c82567e1c20"
+  },
+  {
+    "id": "b0fbc944ea480d77",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "20_9_2026_bfl/LOG00003.BFL",
+    "size": 18565,
+    "blob": "076f2e100c350e65d388a13a18ac0157da6076dc"
+  },
+  {
+    "id": "5706423df56e592a",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "20_9_2026_bfl/LOG00004.BFL",
+    "size": 4435035,
+    "blob": "27371830c8a878f6e643e5f0005061927bf071c4"
+  },
+  {
+    "id": "3bd49d21c3b0981b",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "20_9_2026_bfl/LOG00005.BFL",
+    "size": 59956,
+    "blob": "8df1e0c85bd7b2ce973a8393edb4138300127469"
+  },
+  {
+    "id": "1c3d48c05d6c0f4e",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "20_9_2026_bfl/LOG00006.BFL",
+    "size": 5903052,
+    "blob": "688c962b9c611f5020a306f7e109d765cdbd4221"
+  },
+  {
+    "id": "5ee04f6cfa6ebd8a",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "20_9_2026_bfl/LOG00007.BFL",
+    "size": 44048,
+    "blob": "b35614fd3782cce43775afb6700841524c51587a"
+  },
+  {
+    "id": "0903bcaf13c3dd12",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "20_9_2026_bfl/LOG00008.BFL",
+    "size": 11720012,
+    "blob": "877cfcd854f01c147799aff2cc48251d6d272f26"
+  },
+  {
+    "id": "fab892f36e64684c",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "LOG00020.BFL",
+    "size": 38677,
+    "blob": "59f5e9aaaaf876f99942b841f02309dc79909ba8"
+  },
+  {
+    "id": "c0c0ea6087eddee9",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "LOG00021.BFL",
+    "size": 12791335,
+    "blob": "a04f166aaa4100692617d3c3e48664bcba3a87be"
+  },
+  {
+    "id": "de2e7fcb316de91a",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "LOG00022.BFL",
+    "size": 32217,
+    "blob": "6d25a9eb0e80e5430c124bcf6ef8793bb97ad723"
+  },
+  {
+    "id": "80e132b556d1a6e2",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "LOG00023.BFL",
+    "size": 10387792,
+    "blob": "3e2c7fa07d386abff78a4db0da945432d91e7921"
+  },
+  {
+    "id": "65431050b14a27a4",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "LOG00024.BFL",
+    "size": 27971,
+    "blob": "7a44e50187ac1b5d23e92d9171db203900ce8fa5"
+  },
+  {
+    "id": "f1575c3dd234b082",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "LOG00025.BFL",
+    "size": 12290160,
+    "blob": "e57ad2dbd905687205282721d07dd07938f5f20e"
+  },
+  {
+    "id": "e5304ee521e26ea8",
+    "repository": "aprskalo1/betaflight-blackbox-analyzer",
+    "revision": "e1f2149346f0f8ea7df1d5e007809e002b7b18ec",
+    "path": "LOG00026.BFL",
+    "size": 12768348,
+    "blob": "dd552f4526ff563b7463d79dbde6f303062596fe"
+  }
+]

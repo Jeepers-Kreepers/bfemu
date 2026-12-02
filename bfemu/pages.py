@@ -48,6 +48,7 @@ _ITEMS = (
     ("pid", "/pid-trainer", "PID тренажёр"),
     ("aircraft", "/aircraft", "Аппарат"),
     ("msc", "/msc", "Чёрный ящик (MSC)"),
+    ("library", "/blackbox-library", "Библиотека BBL"),
     ("nav", "/nav", "Переходы"),
 )
 
@@ -61,6 +62,7 @@ _ICONS = {
            '<circle cx="6" cy="6.5" r="1.8" fill="currentColor"/><circle cx="10.5" cy="9.5" r="1.8" fill="currentColor"/>',
     "msc": '<ellipse cx="8" cy="4" rx="5.5" ry="2" fill="none" stroke="currentColor" stroke-width="1.6"/>'
            '<path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+    "library": '<path d="M2 3.5h12v9H2zM5 6h6M5 8h6M5 10h4" fill="none" stroke="currentColor" stroke-width="1.5"/>',
     "failsafe": '<path d="M8 1.8l5.6 2.6v4c0 3.2-2.3 5.4-5.6 6.3-3.3-.9-5.6-3.1-5.6-6.3v-4z" '
                 'fill="none" stroke="currentColor" stroke-width="1.5"/>'
                 '<path d="M8 5.4v3.2M8 10.6v.8" stroke="currentColor" stroke-width="1.6"/>',
