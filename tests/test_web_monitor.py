@@ -62,7 +62,7 @@ def test_blackbox_mentor_guide_is_served(monitor):
     status, data = get(monitor + "/docs/blackbox-mentor-guide.md")
     assert status == 200
     assert "Этап 1. Проверка пригодности" in data.decode()
-    assert "Этап 7. Вывод без выдуманной причинности" in data.decode()
+    assert "Этап 9. Вывод без выдуманной причинности" in data.decode()
 
 
 def test_real_blackbox_library_catalog_is_reachable(monitor):
@@ -77,7 +77,10 @@ def test_real_blackbox_library_catalog_is_reachable(monitor):
     assert 'id=guide-panel role=tabpanel' in page
     assert 'id=tab-button-guide' in page
     assert 'Этап 1. Проверка пригодности' in page
-    assert 'Этап 7. Вывод без выдуманной причинности' in page
+    assert 'Этап 9. Вывод без выдуманной причинности' in page
+    assert "Frequency-vs-RPM heatmap" in page
+    assert "красные дорожки" in page
+    assert "горизонтальная ось" in page and "вертикальная" in page
     assert "href=\"/docs/blackbox-mentor-guide.md\"" not in page
 
 
