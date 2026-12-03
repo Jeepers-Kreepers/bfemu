@@ -64,6 +64,8 @@ chcp 65001 >nul 2>nul
 rem --- 4. run ---------------------------------------------------------
 echo [i] Starting virtual FC on TCP port %PORT% ...
 echo [i] Log file: %~dp0logs\bfemu.log
+start "" /b powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%ROOT%tools\open_browser_when_ready.ps1" -Url "http://127.0.0.1:8088/"
+echo [i] Browser will open after the web monitor is ready.
 echo.
 %PY% -u -m bfemu --tcp 127.0.0.1:%PORT% --http 8088 --eeprom "%~dp0eeprom.json" --log "%~dp0logs\bfemu.log"
 set RC=%ERRORLEVEL%

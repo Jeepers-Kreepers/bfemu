@@ -29,6 +29,7 @@ if not defined PY (
 )
 for /f "delims=" %%v in ('%PY% --version 2^>^&1') do echo [i] %%~v
 chcp 65001 >nul 2>nul
+start "" /b powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0tools\open_browser_when_ready.ps1" -Url "http://127.0.0.1:8088/"
 %PY% -u -m bfemu --com %COMPORT% --http 8088 --eeprom "%~dp0eeprom.json" --log "%~dp0logs\bfemu-com.log"
 echo.
 echo [i] Stopped (exit code %ERRORLEVEL%). Log: logs\bfemu-com.log

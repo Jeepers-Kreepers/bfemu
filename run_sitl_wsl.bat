@@ -13,6 +13,7 @@ echo.
 where wsl.exe >nul 2>nul
 if errorlevel 1 goto no_wsl
 if not exist "tools\run_wsl_sitl.sh" goto no_project
+start "" /b powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0tools\open_browser_when_ready.ps1" -Url "http://127.0.0.1:18788/aircraft#sitl-experiment" -TimeoutSeconds 180
 wsl.exe --cd "%~dp0." --exec bash tools/run_wsl_sitl.sh
 set RC=%ERRORLEVEL%
 echo.
