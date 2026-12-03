@@ -776,6 +776,14 @@ class HttpMonitor:
                                          _pages.NAV_STYLE, _BUILD).encode()
                     self._send(body, "text/html; charset=utf-8")
                     return
+                if path == "/docs/blackbox-mentor-guide.md":
+                    guide = Path(__file__).resolve().parent.parent / "docs" / "blackbox-mentor-guide.md"
+                    if not guide.is_file():
+                        self._send(b"Method guide is not installed", "text/plain; charset=utf-8", 404)
+                        return
+                    body = guide.read_bytes()
+                    self._send(body, "text/markdown; charset=utf-8")
+                    return
                 if path.startswith("/blackbox-library/download/"):
                     from . import blackbox_library as _library
                     key = path.rsplit("/", 1)[-1]

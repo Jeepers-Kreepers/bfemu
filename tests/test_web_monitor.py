@@ -58,6 +58,13 @@ def test_default_bind_is_localhost(fc):
     assert HttpMonitor(fc, 0).host == "127.0.0.1"
 
 
+def test_blackbox_mentor_guide_is_served(monitor):
+    status, data = get(monitor + "/docs/blackbox-mentor-guide.md")
+    assert status == 200
+    assert "Этап 1. Проверка пригодности" in data.decode()
+    assert "Этап 7. Вывод без выдуманной причинности" in data.decode()
+
+
 def test_real_blackbox_library_catalog_is_reachable(monitor):
     status, data = get(monitor + "/blackbox-library")
     page = data.decode()
