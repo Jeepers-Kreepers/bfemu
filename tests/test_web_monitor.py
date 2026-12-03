@@ -74,6 +74,11 @@ def test_real_blackbox_library_catalog_is_reachable(monitor):
     assert "Download" not in page
     assert "/blackbox-library/download/" in page
     assert "не пересчитывает её" in page
+    assert 'id=guide-panel role=tabpanel' in page
+    assert 'id=tab-button-guide' in page
+    assert 'Этап 1. Проверка пригодности' in page
+    assert 'Этап 7. Вывод без выдуманной причинности' in page
+    assert "href=\"/docs/blackbox-mentor-guide.md\"" not in page
 
 
 def test_real_blackbox_library_download_route(monitor, tmp_path, monkeypatch):
