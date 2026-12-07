@@ -259,7 +259,13 @@ def test_pid_trainer_bidirectional_msp_and_profiles(fc, monitor):
 def test_pid_trainer_validation_and_page(fc, monitor):
     url = monitor + "/api/pid-trainer"
     status, page = get(monitor + "/pid-trainer")
-    assert status == 200 and "Почувствуйте PID" in page.decode()
+    html = page.decode()
+    assert status == 200 and "Почувствуйте PID" in html
+    assert '<details class="sitl-collapse" id="paired-sitl-collapse" open>' in html
+    assert '<summary>Betaflight 4.5.4 SITL · парный lockstep</summary>' in html
+    assert '<details class="sitl-collapse" id="standard-sitl-collapse" open>' in html
+    assert '<summary>Betaflight 4.5.4 SITL · штатный эксперимент</summary>' in html
+    assert 'id="pair-run"' in html and 'id="sitl-run"' in html
     assert "Учебная модель, не полётный симулятор" not in page.decode()
     assert "Не переносите результаты на реальный дрон без проверки" not in page.decode()
     assert "Идеальный отклик · учебный ориентир" in page.decode()
