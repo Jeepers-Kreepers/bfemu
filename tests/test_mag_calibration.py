@@ -1,41 +1,44 @@
 import pytest
 
 from bfemu.mag_calibration import (
-    ZONE_COUNT, ZONE_CENTERS, add_readings, fit_sphere, pose_for_zone, raw_field, zone_for_pose,
+    ZONE_COUNT, ZONE_CENTERS, ZONE_READINGS, fc_mag_reading, reset, select_zone,
 )
 
 
-def test_twenty_zone_poses_are_distinct_and_round_trip():
+class FakeFC:
+    sensor_config = {"mag_hardware": 0}
+
+
+def test_twenty_unique_buttons_have_distinct_field_vectors():
     assert len(ZONE_CENTERS) == ZONE_COUNT == 20
-    assert [zone_for_pose(pose_for_zone(i)) for i in range(20)] == list(range(20))
+    assert len(set(ZONE_READINGS)) == 20
+    assert all(450 <= sum(v * v for v in row) ** 0.5 <= 550 for row in ZONE_READINGS)
 
 
-def test_sphere_fit_recovers_virtual_hard_iron_bias():
-    fit = fit_sphere(raw_field(pose_for_zone(i)) for i in range(20))
-    assert fit["offsets"] == pytest.approx((36, -24, 18), abs=1e-8)
-    assert fit["residual"] < 1e-8
+def test_zone_is_counted_only_when_fc_serves_msp_magnetometer_sample():
+    fc = FakeFC()
+    selected = select_zone(fc, 7)
+    assert selected["active_zone"] == 7
+    assert selected["covered"] == 0
+    assert fc_mag_reading(fc) == ZONE_READINGS[7]
+    state = select_zone(fc, 7)
+    assert state["covered"] == 1
+    assert state["zones"][7]["count"] == 1
 
 
-def test_sphere_fit_requires_three_dimensional_data():
+def test_select_rejects_invalid_zone_or_missing_sensor():
+    fc = FakeFC()
     with pytest.raises(ValueError):
-        fit_sphere([(0, 0, 1)] * 20)
-
-
-def test_add_arbitrary_reading_sets_tracks_coverage():
-    class FC:
-        settings = {"mag_calibration": [0, 0, 0]}
-        sensor_config = {"mag_hardware": 0}
-
-    fc = FC()
-    from bfemu.mag_calibration import session_state
-    result = add_readings(fc, [raw_field(pose_for_zone(i)) for i in range(20)])
-    assert result["covered"] == 20
-    assert result["sample_count"] == 20
-    assert session_state(fc)["ready"]
+        select_zone(fc, 20)
+    fc.sensor_config["mag_hardware"] = 1
     with pytest.raises(ValueError):
-        add_readings(fc, [[1, float("nan"), 3]])
+        select_zone(fc, 0)
 
 
-def test_zone_index_is_validated():
-    with pytest.raises(ValueError):
-        pose_for_zone(20)
+def test_reset_clears_zone_progress():
+    fc = FakeFC()
+    select_zone(fc, 2)
+    fc_mag_reading(fc)
+    state = reset(fc)
+    assert state["covered"] == 0
+    assert state["active_zone"] is None

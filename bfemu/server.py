@@ -1150,12 +1150,8 @@ class HttpMonitor:
                         if not isinstance(data, dict):
                             raise ValueError("нужен JSON-объект")
                         action = data.get("action")
-                        if action == "pose": result = _mag_calibration.set_pose(fc, data.get("pose"))
-                        elif action == "sample": result = _mag_calibration.sample(fc)
-                        elif action == "readings": result = _mag_calibration.add_readings(fc, data.get("readings"))
-                        elif action == "next": result = _mag_calibration.sample_next_zone(fc)
-                        elif action == "reset": _mag_calibration.reset(fc); result = _mag_calibration.session_state(fc)
-                        elif action == "apply": result = _mag_calibration.apply(fc)
+                        if action == "select-zone": result = _mag_calibration.select_zone(fc, data.get("zone"))
+                        elif action == "reset": result = _mag_calibration.reset(fc)
                         else: raise ValueError("неизвестное действие калибровки")
                     except (ValueError, TypeError) as exc:
                         self._send(self._json_bytes({"error": str(exc)}), "application/json; charset=utf-8", 400)

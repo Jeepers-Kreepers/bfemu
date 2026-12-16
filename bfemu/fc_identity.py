@@ -291,7 +291,10 @@ class IdentityMixin:
         for axis in range(3):
             w.i16(int(math.sin(t * 47 + axis) * 12))         # гироскоп: ±1 °/с шума
         if self.sensor_config["mag_hardware"] != SENSOR_NONE:
-            fields = (300, -120, 410)                         # поле стенда, QMC5883
+            # В guided calibration браузер выбирает зону, а Configurator получает её
+            # значение именно своим обычным MSP_RAW_IMU polling.
+            from .mag_calibration import fc_mag_reading
+            fields = fc_mag_reading(self) or (300, -120, 410)
             offsets = self.settings.get("mag_calibration", [0, 0, 0])
             for axis in range(3):
                 offset = offsets[axis] if isinstance(offsets, list) and len(offsets) == 3 else 0
