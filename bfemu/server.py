@@ -30,6 +30,8 @@ from .fc import BUILD_OPTIONS, MSC_SECONDS, VirtualFC
 from .tx_page import TX_PAGE as _TX_PAGE
 from . import __build__ as _BUILD, __tx_page__ as _TX_PAGE_VERSION
 from . import pages as _pages
+from . import mag_calibration as _mag_calibration
+from .mag_calibration_page import MAG_CALIBRATION_PAGE as _MAG_CALIBRATION_PAGE
 from . import pid_trainer as _pid_trainer
 from . import pid_analysis as _pid_analysis
 from . import blackbox_example as _blackbox_example
@@ -661,6 +663,14 @@ class HttpMonitor:
                 if (path.startswith(("/failsafe/", "/sim_flight/")) or path == "/msc/exit") \
                         and self._deny_foreign():
                     return
+                if path == "/mag-calibration":
+                    body = _MAG_CALIBRATION_PAGE.replace("__NAV_STYLE__", _pages.NAV_STYLE) \
+                        .replace("__NAV__", _pages.nav_html("sensors", _BUILD)).encode()
+                    self._send(body, "text/html; charset=utf-8")
+                    return
+                if path == "/api/mag-calibration":
+                    self._send(self._json_bytes(_mag_calibration.session_state(fc)), "application/json; charset=utf-8")
+                    return
                 if path == "/pid-trainer":
                     body = _PID_TRAINER_PAGE.replace("__NAV_STYLE__", _pages.NAV_STYLE) \
                         .replace("__NAV__", _pages.nav_html("pid", _BUILD)).encode()
@@ -675,6 +685,24 @@ class HttpMonitor:
                     body = _SITL_DATA_PAGE.replace("__NAV_STYLE__", _pages.NAV_STYLE) \
                         .replace("__NAV__", _pages.nav_html("pid", _BUILD)).encode()
                     self._send(body, "text/html; charset=utf-8")
+                    return
+                if path == "/api/mag-calibration":
+                    try:
+                        length = int(self.headers.get("Content-Length") or 0)
+                        data = _json.loads(self.rfile.read(length) or b"{}")
+                        if not isinstance(data, dict):
+                            raise ValueError("нужен JSON-объект")
+                        action = data.get("action")
+                        if action == "pose": result = _mag_calibration.set_pose(fc, data.get("pose"))
+                        elif action == "sample": result = _mag_calibration.sample(fc)
+                        elif action == "next": result = _mag_calibration.sample_next_zone(fc)
+                        elif action == "reset": _mag_calibration.reset(fc); result = _mag_calibration.session_state(fc)
+                        elif action == "apply": result = _mag_calibration.apply(fc)
+                        else: raise ValueError("неизвестное действие калибровки")
+                    except (ValueError, TypeError) as exc:
+                        self._send(self._json_bytes({"error": str(exc)}), "application/json; charset=utf-8", 400)
+                        return
+                    self._send(self._json_bytes(result), "application/json; charset=utf-8")
                     return
                 if path == "/api/aircraft-sitl/prepare":
                     from .aircraft_sitl import build_status

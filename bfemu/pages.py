@@ -45,6 +45,7 @@ _ITEMS = (
     ("tx", "/tx", "Аппаратура (TX)"),
     ("aux", "/aux", "Режимы (AUX)"),
     ("failsafe", "/failsafe", "Failsafe (демо)"),
+    ("sensors", "/mag-calibration", "Калибровка MAG"),
     ("pid", "/pid-trainer", "PID тренажёр"),
     ("aircraft", "/aircraft", "Аппарат"),
     ("msc", "/msc", "Чёрный ящик (MSC)"),
@@ -60,6 +61,7 @@ _ICONS = {
           '<circle cx="11" cy="7.4" r="0.9" fill="currentColor"/><circle cx="12.8" cy="9" r="0.9" fill="currentColor"/>',
     "aux": '<path d="M2.5 6.5h11M2.5 9.5h11" stroke="currentColor" stroke-width="1.6" fill="none"/>'
            '<circle cx="6" cy="6.5" r="1.8" fill="currentColor"/><circle cx="10.5" cy="9.5" r="1.8" fill="currentColor"/>',
+    "sensors": '<path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2m0-9.2-9.2 9.2" stroke="currentColor" stroke-width="1.5"/>',
     "msc": '<ellipse cx="8" cy="4" rx="5.5" ry="2" fill="none" stroke="currentColor" stroke-width="1.6"/>'
            '<path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
     "library": '<path d="M2 3.5h12v9H2zM5 6h6M5 8h6M5 10h4" fill="none" stroke="currentColor" stroke-width="1.5"/>',
