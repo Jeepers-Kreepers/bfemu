@@ -1,9 +1,9 @@
 """
 Виртуальный полётный контроллер: состояние + обработчики MSP + CLI.
 
-Идентичность по умолчанию: Betaflight 4.5.4, MSP API 1.46, MCU F405, variant BTFL.
+Идентичность по умолчанию: Betaflight 4.5.4, MSP API 1.47 (сенсорные расширения), MCU F405, variant BTFL.
 Такой набор выбран не случайно:
-  * API 1.46 >= минимально поддерживаемого Configurator'ом (1.44);
+  * API 1.47 включает новые сенсорные поля Configurator 2026.12.2;
   * версия прошивки 4.5.4 включает CLI-поверх-MSP (MSP2_CLI_COMMAND);
   * версия < 10 в MSP_FC_VERSION передаётся тремя байтами (старый формат),
     что совпадает с реальной прошивкой 4.5.x.
@@ -483,6 +483,9 @@ STRING_LENGTHS = {
 SENSOR_NONE = 1
 RANGEFINDER_NONE = 0
 RANGEFINDER_AUTO = 1
+RANGEFINDER_MTF02P = 7
+OPTICALFLOW_NONE = 0
+OPTICALFLOW_MT = 1
 
 # Пары «запись -> чтение» из MSPHelper.js: вкладки шлют MSP_SET_*, а читают MSP_*.
 # Формат payload у таких пар совпадает, поэтому конфигурацию можно хранить сквозным образом.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Проверка вкладки «Датчики»: поза, живые данные, триммирование, выравнивание, калибровка.
 
-Скрипт повторяет то, что делает вкладка Configurator 2026.6.2 (SensorsTab.vue):
+Скрипт повторяет то, что делает вкладка Configurator 2026.12.2 (SensorsTab.vue):
 
   1. загрузка: MSP_RAW_IMU (живые данные), MSP_ATTITUDE (поза для 3D-модели и приборов),
      MSP_SENSOR_CONFIG + MSP2_SENSOR_CONFIG_ACTIVE (какие датчики есть),
@@ -172,7 +172,7 @@ def main() -> int:
           f"mag={state['sensor_config'][2]}, sonar={state['sensor_config'][3]} (0 = AUTO, 1 = NONE)")
     align = state["alignment"]
     print(f"   Выравнивание: гироскоп {ALIGN_NAMES.get(align[0])}, акселерометр {ALIGN_NAMES.get(align[1])}, "
-          f"магнитометр {ALIGN_NAMES.get(align[2])}, gyro_to_use={align[4]}")
+          f"магнитометр {ALIGN_NAMES.get(align[2])}, gyro_enable_mask={align[3]}")
     print(f"   Триммирование: pitch {state['acc_trim'][0]}, roll {state['acc_trim'][1]}")
     print(f"   Склонение магнитометра: {state['compass'] / 10:.1f}°")
     print(f"   Микшер   : тип {state['mixer'][0]}, моторы наоборот: {state['mixer'][1]}")
@@ -184,8 +184,8 @@ def main() -> int:
     check(2040 <= imu["acc"][2] <= 2056, f"по Z ровно 1 g: {imu['acc'][2]} (2048 = 1.0 g)")
     check(abs(imu["acc"][0]) < 32 and abs(imu["acc"][1]) < 32, "по X/Y акселерометр в покое (только шум)")
     check(abs(imu["gyro"][0]) < 40 and abs(imu["gyro"][1]) < 40, f"гироскоп в покое: {imu['gyro']}")
-    check(imu["mag"] == [0, 0, 0], "магнитометр выключен — нули (в настройках NONE)")
-    check(len(state["alignment"]) == 7, f"MSP_SENSOR_ALIGNMENT: {len(state['alignment'])} байт (нужно 7)")
+    check(any(imu["mag"]), f"виртуальный QMC5883 передаёт данные: {imu['mag']}")
+    check(len(state["alignment"]) == 10, f"MSP_SENSOR_ALIGNMENT: {len(state['alignment'])} байт (API 1.47, нужно 10)")
     check(len(fc.call(240)) == 4, "MSP_ACC_TRIM: 4 байта (pitch, roll)")
     check(len(fc.call(133)) == 2, "MSP_COMPASS_CONFIG: 2 байта (склонение)")
     check(state["sensor_active"][0] != 0 and state["sensor_active"][1] != 0,
@@ -199,7 +199,7 @@ def main() -> int:
     trim = fc.call(240)
     check((i16(trim, 0), i16(trim, 2)) == (15, -9), f"трим прочитан обратно: {i16(trim, 0)}/{i16(trim, 2)}")
 
-    fc.call(220, bytes([2, 2, 3, 0, 2, 0]))          # гироскоп CW90, магнит CW180
+    fc.call(220, bytes([2, 2, 3, 1]) + bytes(6))  # API 1.47: gyro enable mask + mag angles
     align2 = fc.call(126)
     check((align2[0], align2[2]) == (2, 3), f"выравнивание сохранено: гироскоп {ALIGN_NAMES[align2[0]]}, "
                                             f"магнитометр {ALIGN_NAMES[align2[2]]}")

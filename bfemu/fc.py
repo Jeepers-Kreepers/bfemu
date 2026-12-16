@@ -48,7 +48,7 @@ class VirtualFC(
         self,
         data_path: Path | str | None = None,
         fc_version: str = "4.5.4",
-        api_version: str = "1.46.0",
+        api_version: str = "1.47.0",
         eeprom_path: Path | str | None = None,
         log=None,
     ):
@@ -284,8 +284,9 @@ class VirtualFC(
         self.sensor_config = {
             "acc_hardware": SENSOR_AUTO,
             "baro_hardware": SENSOR_AUTO,
-            "mag_hardware": SENSOR_NONE,   # магнитометра нет
-            "sonar_hardware": RANGEFINDER_NONE,
+            "mag_hardware": 0,             # AUTO: виртуальный QMC5883
+            "sonar_hardware": RANGEFINDER_MTF02P if tuple(int(x) for x in api_version.split(".")) >= (1, 47, 0) else RANGEFINDER_NONE,
+            "opticalflow_hardware": OPTICALFLOW_MT if tuple(int(x) for x in api_version.split(".")) >= (1, 47, 0) else OPTICALFLOW_NONE,
         }
         # Настройки OSD (вкладка «OSD»): элементы, статистика, таймеры, предупреждения.
         self.osd_config = self._default_osd_config()

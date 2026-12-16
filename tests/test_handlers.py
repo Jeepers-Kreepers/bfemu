@@ -191,3 +191,31 @@ def test_gps_answers_are_empty_without_the_feature(fc):
 
     fc.cli_execute("feature GPS")
     assert fc.handle(MSP_RAW_GPS, b"", 1)[0] == 2 and fc.gps_solution()["sats"] > 0
+
+
+def test_api_147_sensor_layout_and_mag_calibration_cli(fc):
+    """API 1.47 exposes the new Sensors controls and supports the calibration CLI path."""
+    from bfemu.fc_constants import MSP_RAW_IMU, MSP_SENSOR_ALIGNMENT, MSP_SENSOR_CONFIG, MSP2_SENSOR_CONFIG_ACTIVE, MSP2_GYRO_SENSOR_ACTIVE, MSP2_CLI_SETTING
+
+    assert fc.api_version == "1.47.0"
+    sensor_config = fc.handle(MSP_SENSOR_CONFIG, b"", 1)
+    assert len(sensor_config) == 5
+    assert list(sensor_config) == [0, 0, 0, 7, 1]  # AUTO acc/baro/mag, MTF02P, MT flow
+    active_sensors = fc.handle(MSP2_SENSOR_CONFIG_ACTIVE, b"", 2)
+    assert len(active_sensors) == 6
+    assert list(active_sensors) == [15, 14, 8, 5, 7, 1]  # BMI270/BMI270/DPS310/QMC/MTF02P/MT
+    assert fc.handle(MSP2_GYRO_SENSOR_ACTIVE, b"", 2) == bytes([1, fc.DETECTED_GYRO])
+    alignment = fc.handle(MSP_SENSOR_ALIGNMENT, b"", 1)
+    assert len(alignment) == 10
+    assert alignment[3] == 1  # gyro_enable_mask for one available virtual gyro
+
+    # The 2026.12.2 guided flow reads and writes these three signed offsets through CLI.
+    fc.cli_execute("set mag_calibration = 120,-25,400")
+    assert fc.settings["mag_calibration"] == [120, -25, 400]
+    assert fc.handle(MSP2_CLI_SETTING, b"mag_calibration", 2) == b"mag_calibration = 120,-25,400"
+
+    raw_imu = fc.handle(MSP_RAW_IMU, b"", 1)
+    assert len(raw_imu) == 18
+    assert any(int.from_bytes(raw_imu[i:i + 2], "little", signed=True) for i in (12, 14, 16))
+    # Guided calibration is performed in the 2026.12.2 Configurator: it samples MSP_RAW_IMU,
+    # computes offsets client-side, then writes them through CLI. A static FC cannot fake coverage.

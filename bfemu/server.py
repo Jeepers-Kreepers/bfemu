@@ -1920,7 +1920,7 @@ def build_arg_parser():
     p.add_argument("--pty", default=None, help="создать псевдотерминал (Linux/macOS), напр. /tmp/ttyBFEMU")
     p.add_argument("--stdio", action="store_true", help="работать через stdin/stdout")
     p.add_argument("--fc-version", default="4.5.4", help="версия прошивки, которую показываем")
-    p.add_argument("--api-version", default="1.46.0", help="версия MSP API")
+    p.add_argument("--api-version", default="1.47.0", help="версия MSP API")
     p.add_argument("--data", default=None, help="путь к bf_data.json (сгенерирован tools/gen_data.py)")
     p.add_argument("--quiet", action="store_true", help="не логировать MSP-запросы")
     p.add_argument("--boot-delay", type=float, default=1.5,

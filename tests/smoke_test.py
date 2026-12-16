@@ -166,7 +166,7 @@ def main():
     cli = Client()
     payload = cli.request(1)  # MSP_API_VERSION
     check(len(payload) == 3, "MSP_API_VERSION: 3 байта")
-    check(f"{payload[1]}.{payload[2]}.0" == "1.46.0", f"API 1.46.0 (получено {payload[1]}.{payload[2]}.0)")
+    check(f"{payload[1]}.{payload[2]}.0" == "1.47.0", f"API 1.47.0 (получено {payload[1]}.{payload[2]}.0)")
 
     variant = cli.request(2)
     check(variant == b"BTFL", f"MSP_FC_VARIANT = BTFL (получено {variant!r})")
@@ -524,7 +524,7 @@ def main():
 
     proc2b, c2b = start_emulator()
     sensors = c2b.request(96, b"", version=1)
-    check(list(sensors) == [1, 0, 1, 0], f"настройка датчиков (acc выключен) пережила перезапуск: {list(sensors)}")
+    check(list(sensors) == [1, 0, 1, 0, 1], f"настройка датчиков (acc выключен) пережила перезапуск: {list(sensors)}")
     arming = c2b.request(61, b"", version=1)
     check(list(arming) == [10, 0, 30], f"ARMING_CONFIG из UI пережил перезапуск: {list(arming)}")
     gcfg2 = c2b.request(132, b"", version=1)
@@ -603,7 +603,7 @@ def main():
     feats = c4.request(36)
     check(len(feats) == 4, f"MSP_FEATURE_CONFIG: {len(feats)} байт (нужно 4)")
     sensors = c4.request(96)
-    check(len(sensors) == 4, f"MSP_SENSOR_CONFIG: {len(sensors)} байт (нужно 4)")
+    check(len(sensors) == 5, f"MSP_SENSOR_CONFIG: {len(sensors)} байт (API 1.47, нужно 5)")
     name = c4.request(10)
     check(name == b"EMU-QUAD", f"MSP_NAME = {name!r}")
     craft = c4.request(0x3006, bytes([2]), version=2)
@@ -910,8 +910,8 @@ def main():
     check((i16(trim2, 0), i16(trim2, 2)) == (24, -6), "MSP_SET_ACC_TRIM: правка триммирования принята")
 
     align = c8.request(126)
-    check(len(align) == 7, f"MSP_SENSOR_ALIGNMENT: {len(align)} байт (нужно 7)")
-    check(align[3] == 1, "флаг «есть данные о вращении гироскопа» выставлен (gyroDetectionFlags)")
+    check(len(align) == 10, f"MSP_SENSOR_ALIGNMENT: {len(align)} байт (API 1.47, нужно 10)")
+    check(align[3] == 1, "gyro_enable_mask: включён один виртуальный гироскоп")
 
     compass = c8.request(133)
     check(len(compass) == 2, f"MSP_COMPASS_CONFIG: {len(compass)} байт (нужно 2)")
@@ -919,8 +919,8 @@ def main():
     check(u16(c8.request(133)) == 120, "MSP_SET_COMPASS_CONFIG: склонение 12.0° принято")
 
     active = c8.request(0x300A, version=2)
-    check(active[0] != 0 and active[1] != 0 and active[4] == 0,
-          f"обнаруженные датчики: gyro {active[0]}, acc {active[1]}, дальномер {active[4]} (0 = нет на плате)")
+    check(active[0] != 0 and active[1] != 0 and active[4] == 7,
+          f"обнаруженные датчики: gyro {active[0]}, acc {active[1]}, дальномер MTF02P {active[4]}")
 
     board = c8.request(4)
     check(int.from_bytes(board[-4:], "little") & 1 == 1,

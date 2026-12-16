@@ -26,6 +26,8 @@ from .fc_constants import (
     MSP_REBOOT_MSC_UTC,
     PID_PROFILE_COUNT,
     RANGEFINDER_NONE,
+    OPTICALFLOW_NONE,
+    OPTICALFLOW_MT,
     RC_CHANNEL_COUNT,
     RC_MAPPABLE_CHANNEL_COUNT,
     SENSOR_ACC,
@@ -49,11 +51,11 @@ class IdentityMixin:
 
     # ------------------------------------------------------------ настройки
     # Найденное «железо» виртуальной платы (id из таблиц прошивки).
-    DETECTED_GYRO = 15        # ICM42688P
-    DETECTED_ACC = 16         # ICM42688P
-    DETECTED_BARO = 4         # BMP280
+    DETECTED_GYRO = 15        # BMI270 in API 1.47 hardware IDs
+    DETECTED_ACC = 14         # BMI270 in API 1.47 hardware IDs
+    DETECTED_BARO = 8         # DPS310
     DETECTED_MAG = 5          # QMC5883
-    DETECTED_RANGEFINDER = 2  # TFMINI
+    DETECTED_RANGEFINDER = 7  # MTF02P (API 1.47 hardware ID)
     GYRO_1_MASK = 1 << 0      # gyroDetectionFlags: найден гироскоп 1
 
     FEATURE_BITS_EXPECTED = {"SOFTSERIAL": 1 << 6, "GPS": 1 << 7, "OSD": 1 << 18, "LED_STRIP": 1 << 16}
@@ -147,20 +149,25 @@ class IdentityMixin:
     def _t(self):
         return time.time() - self.boot_time
 
-    def _h_sensor_alignment(self, w, r):
-        """MSP_SENSOR_ALIGNMENT (126) — 7 байт, как в msp.c для API < 1.47.
+    def _api_at_least(self, minor: int) -> bool:
+        parts = tuple(int(part) for part in self.api_version.split("."))
+        return parts[:2] >= (1, minor)
 
-        Раскладка: align_gyro, align_acc (в 4.x равен гироскопу), align_mag,
-        флаги найденных гироскопов, gyro_to_use, gyro_1_align, gyro_2_align.
+    def _h_sensor_alignment(self, w, r):
+        """MSP_SENSOR_ALIGNMENT: legacy (7 байт) либо API 1.47 (10 байт).
+
+        В 1.47 последние поля заменены на маску гироскопов и три угла выравнивания магнетометра.
         """
         gyro_align = self._setting("gyro_1_sensor_align", 0)
-        w.u8(gyro_align)
-        w.u8(gyro_align)                       # в прошивке крен/тангаж акселерометра = гироскопу
-        w.u8(self._setting("align_mag", 0))
-        w.u8(self.GYRO_1_MASK)                 # найден один гироскоп (gyroDetectionFlags)
-        w.u8(self._setting("gyro_to_use", 0))
-        w.u8(gyro_align)
-        w.u8(self._setting("gyro_2_sensor_align", 0))
+        w.u8(gyro_align).u8(gyro_align).u8(self._setting("align_mag", 0))
+        if self._api_at_least(47):
+            w.u8(1)  # gyro_enable_mask: единственный виртуальный гироскоп включён
+            for key in ("mag_align_roll", "mag_align_pitch", "mag_align_yaw"):
+                w.i16(self._setting(key, 0))
+        else:
+            w.u8(self.GYRO_1_MASK)  # gyro_detection_flags
+            w.u8(self._setting("gyro_to_use", 0)).u8(gyro_align)
+            w.u8(self._setting("gyro_2_sensor_align", 0))
 
     def _h_set_sensor_alignment(self, w, r):
         """MSP_SET_SENSOR_ALIGNMENT (220): раскладка та же, что у чтения."""
@@ -169,10 +176,14 @@ class IdentityMixin:
             return
         self._store_setting("gyro_1_sensor_align", data[0])
         self._store_setting("align_mag", data[2])          # data[1] — устаревшее align_acc
-        if len(data) >= 6:
-            self._store_setting("gyro_to_use", data[3])
-            self._store_setting("gyro_1_sensor_align", data[4])
-            self._store_setting("gyro_2_sensor_align", data[5])
+        if self._api_at_least(47) and len(data) >= 10:
+            for idx, key in enumerate(("mag_align_roll", "mag_align_pitch", "mag_align_yaw")):
+                self._store_setting(key, int.from_bytes(data[4 + 2 * idx:6 + 2 * idx], "little", signed=True))
+        elif len(data) >= 6:
+            self._store_setting("gyro_to_use", data[4])
+            self._store_setting("gyro_1_sensor_align", data[5])
+            if len(data) >= 7:
+                self._store_setting("gyro_2_sensor_align", data[6])
         names = {0: "DEFAULT", 1: "CW0", 2: "CW90", 3: "CW180", 4: "CW270", 5: "CW0FLIP",
                  6: "CW90FLIP", 7: "CW180FLIP", 8: "CW270FLIP", 9: "CUSTOM"}
         self._log(
@@ -280,9 +291,11 @@ class IdentityMixin:
         for axis in range(3):
             w.i16(int(math.sin(t * 47 + axis) * 12))         # гироскоп: ±1 °/с шума
         if self.sensor_config["mag_hardware"] != SENSOR_NONE:
-            fields = (300, -120, 410)                         # ровное магнитное поле стенда
+            fields = (300, -120, 410)                         # поле стенда, QMC5883
+            offsets = self.settings.get("mag_calibration", [0, 0, 0])
             for axis in range(3):
-                w.i16(fields[axis] + int(math.sin(t * 29 + axis) * 2))
+                offset = offsets[axis] if isinstance(offsets, list) and len(offsets) == 3 else 0
+                w.i16(fields[axis] - offset + int(math.sin(t * 29 + axis) * 2))
         else:
             for _ in range(3):
                 w.i16(0)                                      # магнитометра нет
@@ -441,11 +454,13 @@ class IdentityMixin:
 
 
     def _h_set_sensor_config(self, w, r):
-        """MSP_SET_SENSOR_CONFIG: acc, baro, mag, sonar (API 1.46 — 4 байта).
+        """MSP_SET_SENSOR_CONFIG: четыре legacy-поля и opticalflow hardware в API 1.47.
 
         Так вкладка «Датчики» выключает датчики: 1 = NONE, 0 = AUTO.
         """
         keys = ("acc_hardware", "baro_hardware", "mag_hardware", "sonar_hardware")
+        if self._api_at_least(47):
+            keys += ("opticalflow_hardware",)
         for key in keys:
             if r.pos < len(r.data):
                 self.sensor_config[key] = r.u8()
@@ -459,6 +474,8 @@ class IdentityMixin:
         cfg = self.sensor_config
         w.u8(cfg["acc_hardware"]).u8(cfg["baro_hardware"])
         w.u8(cfg["mag_hardware"]).u8(cfg["sonar_hardware"])
+        if self._api_at_least(47):
+            w.u8(cfg.get("opticalflow_hardware", 0))
 
     def _h_sensor_config_active(self, w, r):
         """MSP2_SENSOR_CONFIG_ACTIVE (0x300A): какие датчики реально найдены (detectedSensors[]).
@@ -469,7 +486,11 @@ class IdentityMixin:
         cfg = self.sensor_config
         mag = self.DETECTED_MAG if cfg["mag_hardware"] != SENSOR_NONE else 0
         sonar = self.DETECTED_RANGEFINDER if cfg["sonar_hardware"] != RANGEFINDER_NONE else 0
+        flow = (OPTICALFLOW_MT if cfg.get("opticalflow_hardware", OPTICALFLOW_NONE) != OPTICALFLOW_NONE
+                else OPTICALFLOW_NONE) if self._api_at_least(47) else OPTICALFLOW_NONE
         w.u8(self.DETECTED_GYRO).u8(self.DETECTED_ACC).u8(self.DETECTED_BARO).u8(mag).u8(sonar)
+        if self._api_at_least(47):
+            w.u8(flow)
 
     def _h_name(self, w, r):
         # msp.c (MSP_NAME): символы без длины и без завершающего нуля
@@ -604,7 +625,8 @@ class IdentityMixin:
                 text[:MAX_BATTERY_PROFILE_NAME_LENGTH]
 
     def _h_gyro_sensor_active(self, w, r):
-        w.u8(0)
+        # MSP2_GYRO_SENSOR_ACTIVE: count, followed by one hardware ID per active gyro.
+        w.u8(1).u8(self.DETECTED_GYRO)
 
     # --- CLI поверх MSP
     # Эти три команды (MSP2_CLI_SETTING 0x3010, MSP2_CLI_SETTING_INFO 0x3011,

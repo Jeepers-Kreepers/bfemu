@@ -25,9 +25,11 @@ from .fc_constants import (
     PWM_PULSE_MAX,
     PWM_PULSE_MIN,
     RANGEFINDER_NONE,
+    RANGEFINDER_MTF02P,
+    OPTICALFLOW_MT,
+    OPTICALFLOW_NONE,
     RATE_PROFILE_DEFAULTS,
     SENSOR_AUTO,
-    SENSOR_NONE,
     SERIAL_FUNCTIONS,
     STRING_DEFAULTS,
     STRING_LENGTHS,
@@ -123,6 +125,9 @@ class StateMixin:
                     entry["name"], (1, MAX_NAME_LENGTH))
                 if entry.get("default") is None:
                     entry["default"] = self._string_default(entry["name"])
+            elif entry.get("name") == "mag_calibration":
+                entry["array_length"] = 3
+                entry["default"] = [0, 0, 0]
             elif entry.get("default") is None:
                 entry["default"] = self._heuristic_default(entry)
             self.settings_list.append(entry)
@@ -195,8 +200,9 @@ class StateMixin:
         self.sensor_config = {                 # выбор датчиков во вкладке «Датчики»: AUTO/NONE
             "acc_hardware": SENSOR_AUTO,
             "baro_hardware": SENSOR_AUTO,
-            "mag_hardware": SENSOR_NONE,
-            "sonar_hardware": RANGEFINDER_NONE,
+            "mag_hardware": 0,  # AUTO: виртуальный магнитометр QMC5883
+            "sonar_hardware": RANGEFINDER_MTF02P if tuple(int(x) for x in self.api_version.split(".")) >= (1, 47, 0) else RANGEFINDER_NONE,
+            "opticalflow_hardware": OPTICALFLOW_MT if tuple(int(x) for x in self.api_version.split(".")) >= (1, 47, 0) else OPTICALFLOW_NONE,
         }
         # serialConfig_t: функции на портах возвращаются к заводским (pgResetFn_serialConfig).
         self.serial_ports = self._default_serial_ports()
@@ -304,6 +310,18 @@ class StateMixin:
         if entry is None:
             return False, None
         name = entry["name"]
+        if entry["name"] == "mag_calibration":
+            parts = [part.strip() for part in raw.split(",")]
+            if len(parts) != 3:
+                return False, None
+            try:
+                values = [int(part, 10) for part in parts]
+            except ValueError:
+                return False, None
+            if any(value < -32768 or value > 32767 for value in values):
+                return False, None
+            self.settings[name] = values
+            return True, None
         if entry["mode"] == "MODE_STRING":
             # cliSet(): пустая строка и '-' (emptyName) стирают значение, длиннее max —
             # «STRING MUST BE 1-N CHARACTERS», а строка без завершающего нуля вообще
@@ -413,6 +431,9 @@ class StateMixin:
 
     def format_setting(self, entry):
         value = self.settings[entry["name"]]
+        if entry["name"] == "mag_calibration":
+            values = value if isinstance(value, list) and len(value) == 3 else [0, 0, 0]
+            return ",".join(str(v) for v in values)
         if entry["mode"] == "MODE_STRING":
             return value if value else "-"
         if entry["mode"] == "MODE_LOOKUP" and entry.get("values"):
