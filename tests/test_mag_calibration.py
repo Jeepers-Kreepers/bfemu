@@ -27,6 +27,7 @@ def test_each_zone_changes_msp_attitude_direction_for_configurator_coverage():
                         math.cos(pitch) * math.sin(heading), math.sin(pitch)))
     assert len({tuple(round(axis, 5) for axis in v) for v in vectors}) == 20
     assert vectors == pytest.approx(ZONE_CENTERS, abs=1e-9)
+    assert len({tuple(round(axis, 6) for axis in v) for v in vectors}) == 20
 
 
 def test_zone_is_counted_only_when_fc_serves_msp_magnetometer_sample():
@@ -38,6 +39,18 @@ def test_zone_is_counted_only_when_fc_serves_msp_magnetometer_sample():
     state = select_zone(fc, 7)
     assert state["covered"] == 1
     assert state["zones"][7]["count"] == 1
+
+
+def test_zone_requires_three_msp_samples_before_advancing():
+    fc = FakeFC()
+    select_zone(fc, 0)
+    fc_mag_reading(fc)
+    fc_mag_reading(fc)
+    assert select_zone(fc, 0)["covered"] == 0
+    with pytest.raises(ValueError, match="ещё 1 запрос"):
+        select_zone(fc, 1)
+    fc_mag_reading(fc)
+    assert select_zone(fc, 1)["covered"] == 1
 
 
 def test_select_rejects_invalid_zone_or_missing_sensor():

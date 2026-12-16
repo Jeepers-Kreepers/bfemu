@@ -6,6 +6,7 @@ import threading
 
 ZONE_COUNT = 20
 FIELD_STRENGTH = 500
+MIN_ZONE_SAMPLES = 3  # Betaflight Configurator computeDirectionalCoverage default minHits.
 
 
 def _normalize(vector):
@@ -16,28 +17,15 @@ def _normalize(vector):
 
 
 def _zone_centers():
-    # 20 uniform directions: face normals of a regular icosahedron.
+    # Keep this ordering and geometry identical to Configurator's ICOSA_FACE_DIRS
+    # in js/utils/sphereFit.ts; its progress bins directions against these 20 vectors.
     phi = (1 + math.sqrt(5)) / 2
-    vertices = (
-        (0, 1, phi), (0, -1, phi), (0, 1, -phi), (0, -1, -phi),
-        (1, phi, 0), (-1, phi, 0), (1, -phi, 0), (-1, -phi, 0),
-        (phi, 0, 1), (phi, 0, -1), (-phi, 0, 1), (-phi, 0, -1),
-    )
-    edge_sq = min(sum((a-b)**2 for a,b in zip(vertices[i],vertices[j]))
-                  for i in range(12) for j in range(i+1,12))
-    centers = []
-    for i in range(12):
-        for j in range(i+1,12):
-            if abs(sum((a-b)**2 for a,b in zip(vertices[i],vertices[j]))-edge_sq)>1e-9:
-                continue
-            for k in range(j+1,12):
-                if all(abs(sum((a-b)**2 for a,b in zip(vertices[a],vertices[b]))-edge_sq)<1e-9
-                       for a,b in ((i,k),(j,k))):
-                    centers.append(_normalize(tuple(vertices[i][axis]+vertices[j][axis]+vertices[k][axis]
-                                                    for axis in range(3))))
-    if len(centers) != ZONE_COUNT:
-        raise RuntimeError("не удалось создать 20 направлений калибровки")
-    return tuple(centers)
+    inv = 1 / phi
+    centers = [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+    for a in (-inv, inv):
+        for b in (-phi, phi):
+            centers.extend(((0, a, b), (a, b, 0), (b, 0, a)))
+    return tuple(_normalize(center) for center in centers)
 
 
 ZONE_CENTERS = _zone_centers()
@@ -62,6 +50,10 @@ def select_zone(fc, zone):
     if fc.sensor_config.get("mag_hardware", 1) == 1:
         raise ValueError("магнитометр отключён: включите его в Sensors")
     with _ensure_session(fc):
+        active = fc.mag_calibration_active_zone
+        if active is not None and active != zone and fc.mag_calibration_zone_samples[active] < MIN_ZONE_SAMPLES:
+            remaining = MIN_ZONE_SAMPLES - fc.mag_calibration_zone_samples[active]
+            raise ValueError(f"Сначала подождите ещё {remaining} запрос(а) MSP_RAW_IMU для зоны {active + 1} из 3.")
         fc.mag_calibration_active_zone = zone
     return session_state(fc)
 
@@ -91,7 +83,8 @@ def fc_mag_reading(fc):
         if zone is None or fc.sensor_config.get("mag_hardware", 1) == 1:
             return None
         fc.mag_calibration_zone_samples[zone] += 1
-        fc.mag_calibration_covered_zones.add(zone)
+        if fc.mag_calibration_zone_samples[zone] >= MIN_ZONE_SAMPLES:
+            fc.mag_calibration_covered_zones.add(zone)
         return ZONE_READINGS[zone]
 
 
