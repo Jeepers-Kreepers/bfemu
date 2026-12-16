@@ -66,6 +66,23 @@ def select_zone(fc, zone):
     return session_state(fc)
 
 
+def fc_attitude(fc):
+    """Return an orientation whose nose direction matches the selected coverage cell.
+
+    The Configurator calculates guided 20-zone coverage from MSP_ATTITUDE (pitch/heading),
+    not from magnetometer-vector directions alone.
+    """
+    lock = _ensure_session(fc)
+    with lock:
+        zone = fc.mag_calibration_active_zone
+    if zone is None:
+        return (0.0, 0.0, 0.0)
+    x, y, z = ZONE_CENTERS[zone]
+    pitch = math.degrees(math.asin(max(-1.0, min(1.0, z))))
+    heading = math.degrees(math.atan2(y, x)) % 360.0
+    return (0.0, pitch, heading)
+
+
 def fc_mag_reading(fc):
     """Return a requested zone vector while the Configurator polls MSP_RAW_IMU."""
     lock = _ensure_session(fc)

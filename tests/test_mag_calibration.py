@@ -1,7 +1,7 @@
 import pytest
 
 from bfemu.mag_calibration import (
-    ZONE_COUNT, ZONE_CENTERS, ZONE_READINGS, fc_mag_reading, reset, select_zone,
+    ZONE_COUNT, ZONE_CENTERS, ZONE_READINGS, fc_attitude, fc_mag_reading, reset, select_zone,
 )
 
 
@@ -13,6 +13,20 @@ def test_twenty_unique_buttons_have_distinct_field_vectors():
     assert len(ZONE_CENTERS) == ZONE_COUNT == 20
     assert len(set(ZONE_READINGS)) == 20
     assert all(450 <= sum(v * v for v in row) ** 0.5 <= 550 for row in ZONE_READINGS)
+
+
+def test_each_zone_changes_msp_attitude_direction_for_configurator_coverage():
+    fc = FakeFC()
+    vectors = []
+    for zone in range(ZONE_COUNT):
+        select_zone(fc, zone)
+        roll, pitch, heading = fc_attitude(fc)
+        import math
+        pitch, heading = math.radians(pitch), math.radians(heading)
+        vectors.append((math.cos(pitch) * math.cos(heading),
+                        math.cos(pitch) * math.sin(heading), math.sin(pitch)))
+    assert len({tuple(round(axis, 5) for axis in v) for v in vectors}) == 20
+    assert vectors == pytest.approx(ZONE_CENTERS, abs=1e-9)
 
 
 def test_zone_is_counted_only_when_fc_serves_msp_magnetometer_sample():

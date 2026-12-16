@@ -312,9 +312,11 @@ class IdentityMixin:
         появлялось «3412.0»), а значения ещё и менялись во времени — фигурка коптера
         вращалась сама по себе.
         """
-        w.i16(0)  # крен, десятые доли градуса
-        w.i16(0)  # тангаж
-        w.i16(0)  # курс, градусы
+        from .mag_calibration import fc_attitude
+        roll, pitch, heading = fc_attitude(self)
+        w.i16(round(roll * 10))       # крен, десятые доли градуса
+        w.i16(round(pitch * 10))      # тангаж
+        w.i16(round(heading))         # курс, градусы
 
     def _h_acc_trim(self, w, r):
         """MSP_ACC_TRIM (240): смещения акселерометра — как accelerometerTrims в прошивке."""
