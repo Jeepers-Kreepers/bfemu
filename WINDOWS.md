@@ -107,7 +107,7 @@ py tools\check_attitude.py --port 5761
 Ожидаемый вывод:
 
 ```
-[FC] Betaflight 4.5.4 / MSP API 1.46.0 / настроек в базе: 683
+[FC] Betaflight 4.5.4 / MSP API 1.47.0 / настроек в базе: 683
 [TCP] виртуальный FC слушает 127.0.0.1:5761 (в Configurator: manual connection, порт tcp://127.0.0.1:5761)
 ```
 
@@ -146,7 +146,7 @@ py tools\check_attitude.py --port 5761
 
    ```
    Serial port opened: tcp://127.0.0.1:5761
-   API version: 1.46.0
+   API version: 1.47.0
    FC info: BTFL 4.5.4
    Board info: VIRTUALFC 0
    ```
