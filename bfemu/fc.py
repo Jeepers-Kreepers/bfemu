@@ -522,7 +522,7 @@ class VirtualFC(
                 MSP_SET_BEEPER_CONFIG: self._h_set_beeper_config,
                 MSP_SET_MODE_RANGE: self._h_set_mode_range,
                 MSP_SET_NAME: self._h_set_name,
-                MSP_SET_BOARD_ALIGNMENT_CONFIG: self._h_set_echo,
+                MSP_SET_BOARD_ALIGNMENT_CONFIG: self._h_set_board_alignment,
                 MSP_SET_MIXER_CONFIG: self._h_set_echo,
                 MSP_SET_RX_CONFIG: self._h_set_rx_config,
                 MSP_SET_RSSI_CONFIG: self._h_set_rssi_config,

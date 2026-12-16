@@ -671,6 +671,10 @@ class HttpMonitor:
                 if path == "/api/mag-calibration":
                     self._send(self._json_bytes(_mag_calibration.session_state(fc)), "application/json; charset=utf-8")
                     return
+                if path == "/api/board-alignment":
+                    from . import board_alignment as _board_alignment
+                    self._send(self._json_bytes(_board_alignment.state(fc)), "application/json; charset=utf-8")
+                    return
                 if path == "/pid-trainer":
                     body = _PID_TRAINER_PAGE.replace("__NAV_STYLE__", _pages.NAV_STYLE) \
                         .replace("__NAV__", _pages.nav_html("pid", _BUILD)).encode()
@@ -1143,6 +1147,22 @@ class HttpMonitor:
                 if self._deny_foreign():
                     return
                 path = self.path.split("?")[0].rstrip("/") or "/"
+                if path == "/api/board-alignment":
+                    try:
+                        length = int(self.headers.get("Content-Length") or 0)
+                        data = _json.loads(self.rfile.read(length) or b"{}")
+                        if not isinstance(data, dict):
+                            raise ValueError("нужен JSON-объект")
+                        from . import board_alignment as _board_alignment
+                        action = data.get("action")
+                        if action == "start": result = _board_alignment.start(fc)
+                        elif action == "stop": result = _board_alignment.stop(fc)
+                        else: raise ValueError("неизвестное действие Auto-Detect")
+                    except (ValueError, TypeError) as exc:
+                        self._send(self._json_bytes({"error": str(exc)}), "application/json; charset=utf-8", 400)
+                        return
+                    self._send(self._json_bytes(result), "application/json; charset=utf-8")
+                    return
                 if path == "/api/mag-calibration":
                     try:
                         length = int(self.headers.get("Content-Length") or 0)

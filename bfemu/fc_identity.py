@@ -285,11 +285,18 @@ class IdentityMixin:
         гироскоп переводит в °/с. Раньше ответ был 24 байта вместо 18 — разбор сдвигался.
         """
         t = self._t()
-        w.i16(int(math.sin(t * 31) * 4))                     # X: покой, только шум
-        w.i16(int(math.sin(t * 31 + 1) * 4))                 # Y: покой, только шум
-        w.i16(2048 + int(math.sin(t * 31 + 2) * 4))          # Z: 1 g (2048) + шум
-        for axis in range(3):
-            w.i16(int(math.sin(t * 47 + axis) * 12))         # гироскоп: ±1 °/с шума
+        from .board_alignment import imu_override
+        gesture = imu_override(self)
+        if gesture is None:
+            accel = (int(math.sin(t * 31) * 4), int(math.sin(t * 31 + 1) * 4),
+                     2048 + int(math.sin(t * 31 + 2) * 4))
+            gyro = tuple(int(math.sin(t * 47 + axis) * 12) for axis in range(3))
+        else:
+            accel, gyro = gesture
+        for value in accel:
+            w.i16(value)
+        for value in gyro:
+            w.i16(value)
         if self.sensor_config["mag_hardware"] != SENSOR_NONE:
             # В guided calibration браузер выбирает зону, а Configurator получает её
             # значение именно своим обычным MSP_RAW_IMU polling.
@@ -453,9 +460,17 @@ class IdentityMixin:
             self.dshot_beacon_disabled = {n for i, n in enumerate(self.beeper_names) if beacon & (1 << i)}
 
     def _h_board_alignment(self, w, r):
-        w.i16(self.settings.get("board_align_roll", 0))
-        w.i16(self.settings.get("board_align_pitch", 0))
-        w.i16(self.settings.get("board_align_yaw", 0))
+        w.i16(self.settings.get("align_board_roll", 0))
+        w.i16(self.settings.get("align_board_pitch", 0))
+        w.i16(self.settings.get("align_board_yaw", 0))
+
+    def _h_set_board_alignment(self, w, r):
+        """MSP_SET_BOARD_ALIGNMENT_CONFIG: accept the angles produced by Configurator wizard."""
+        data = bytes(r.rest())
+        if len(data) < 6:
+            return
+        for index, key in enumerate(("align_board_roll", "align_board_pitch", "align_board_yaw")):
+            self._store_setting(key, int.from_bytes(data[index * 2:index * 2 + 2], "little", signed=True))
 
 
     def _h_set_sensor_config(self, w, r):
