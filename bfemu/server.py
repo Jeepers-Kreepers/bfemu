@@ -686,24 +686,6 @@ class HttpMonitor:
                         .replace("__NAV__", _pages.nav_html("pid", _BUILD)).encode()
                     self._send(body, "text/html; charset=utf-8")
                     return
-                if path == "/api/mag-calibration":
-                    try:
-                        length = int(self.headers.get("Content-Length") or 0)
-                        data = _json.loads(self.rfile.read(length) or b"{}")
-                        if not isinstance(data, dict):
-                            raise ValueError("нужен JSON-объект")
-                        action = data.get("action")
-                        if action == "pose": result = _mag_calibration.set_pose(fc, data.get("pose"))
-                        elif action == "sample": result = _mag_calibration.sample(fc)
-                        elif action == "next": result = _mag_calibration.sample_next_zone(fc)
-                        elif action == "reset": _mag_calibration.reset(fc); result = _mag_calibration.session_state(fc)
-                        elif action == "apply": result = _mag_calibration.apply(fc)
-                        else: raise ValueError("неизвестное действие калибровки")
-                    except (ValueError, TypeError) as exc:
-                        self._send(self._json_bytes({"error": str(exc)}), "application/json; charset=utf-8", 400)
-                        return
-                    self._send(self._json_bytes(result), "application/json; charset=utf-8")
-                    return
                 if path == "/api/aircraft-sitl/prepare":
                     from .aircraft_sitl import build_status
                     self._send(self._json_bytes(build_status()), "application/json; charset=utf-8")
@@ -1161,6 +1143,25 @@ class HttpMonitor:
                 if self._deny_foreign():
                     return
                 path = self.path.split("?")[0].rstrip("/") or "/"
+                if path == "/api/mag-calibration":
+                    try:
+                        length = int(self.headers.get("Content-Length") or 0)
+                        data = _json.loads(self.rfile.read(length) or b"{}")
+                        if not isinstance(data, dict):
+                            raise ValueError("нужен JSON-объект")
+                        action = data.get("action")
+                        if action == "pose": result = _mag_calibration.set_pose(fc, data.get("pose"))
+                        elif action == "sample": result = _mag_calibration.sample(fc)
+                        elif action == "readings": result = _mag_calibration.add_readings(fc, data.get("readings"))
+                        elif action == "next": result = _mag_calibration.sample_next_zone(fc)
+                        elif action == "reset": _mag_calibration.reset(fc); result = _mag_calibration.session_state(fc)
+                        elif action == "apply": result = _mag_calibration.apply(fc)
+                        else: raise ValueError("неизвестное действие калибровки")
+                    except (ValueError, TypeError) as exc:
+                        self._send(self._json_bytes({"error": str(exc)}), "application/json; charset=utf-8", 400)
+                        return
+                    self._send(self._json_bytes(result), "application/json; charset=utf-8")
+                    return
                 if path == "/api/aircraft-sitl/prepare":
                     from .aircraft_sitl import start_sitl_build
                     self._send(self._json_bytes(start_sitl_build()), "application/json; charset=utf-8")

@@ -185,6 +185,43 @@ def sample(fc, pose: dict | None = None) -> dict:
     return session_state(fc)
 
 
+def add_readings(fc, readings: list) -> dict:
+    """Добавить введённые пользователем произвольные тройки X,Y,Z."""
+    if not isinstance(readings, list) or not readings or len(readings) > 2000:
+        raise ValueError("введите от 1 до 2000 наборов X,Y,Z")
+    points = []
+    for row_no, row in enumerate(readings, 1):
+        if not isinstance(row, (list, tuple)) or len(row) != 3:
+            raise ValueError(f"строка {row_no}: нужны ровно три значения X,Y,Z")
+        values = []
+        for value in row:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"строка {row_no}: значения должны быть конечными числами")
+            if abs(value) > 32767:
+                raise ValueError(f"строка {row_no}: каждое значение должно быть в диапазоне ±32767")
+            values.append(float(value))
+        points.append(tuple(values))
+    estimated_center = (0.0, 0.0, 0.0)
+    if len(points) >= 4:
+        try:
+            estimated_center = fit_sphere(points)["offsets"]
+        except ValueError:
+            pass
+    field_zone_centers = tuple(
+        _normalize(tuple(raw_field(pose_for_zone(index))[axis] - HARD_IRON_BIAS[axis] for axis in range(3)))
+        for index in range(ZONE_COUNT)
+    )
+    normalized = []
+    for point in points:
+        direction = _normalize(tuple(point[i] - estimated_center[i] for i in range(3)))
+        zone = max(range(ZONE_COUNT), key=lambda index: sum(a * b for a, b in zip(direction, field_zone_centers[index], strict=True)))
+        normalized.append({"zone": zone, "pose": None, "point": point})
+    with _ensure_session(fc):
+        fc.mag_calibration_samples.extend(normalized)
+        fc.mag_calibration_samples = fc.mag_calibration_samples[-2000:]
+    return session_state(fc)
+
+
 def sample_next_zone(fc) -> dict:
     lock = _ensure_session(fc)
     with lock:
