@@ -1,52 +1,44 @@
 import struct
 import time
 
-from bfemu.board_alignment import DURATION, STAGES, imu_override, start
+from bfemu.board_alignment import LEVEL, PITCH, ROLL, YAW, YAW_PULSE_SECONDS, imu_override, select_step, state, stop
 from bfemu.fc_constants import MSP_BOARD_ALIGNMENT_CONFIG, MSP_RAW_IMU, MSP_SET_BOARD_ALIGNMENT_CONFIG
 
 
-def test_virtual_auto_detect_feeds_configurator_imu_stream(fc):
-    state = start(fc)
-    assert state["running"]
-    flat = fc.handle(MSP_RAW_IMU, b"", 1)
-    assert len(flat) == 18
-    assert struct.unpack_from("<3h", flat) == (0, 0, 2048)
-    fc.board_alignment_started = time.monotonic() - 3.1
-    pitch = fc.handle(MSP_RAW_IMU, b"", 1)
-    assert struct.unpack_from("<3h", pitch) == (-1448, 0, 1448)
-    assert fc.board_alignment_raw_requests == 2
-
-
-def test_gesture_windows_overlap_configurator_capture_and_confirmation_windows():
-    starts = {}
-    elapsed = 0.0
-    for name, duration, _accel, _gyro in STAGES:
-        starts[name] = (elapsed, elapsed + duration)
-        elapsed += duration
+def test_four_discrete_steps_feed_configurator_imu(fc):
+    assert state(fc)["step"] is None
     expected = {
-        "flat": (0.0, 2.6),
-        "pitch_down": (2.55, 3.85),
-        "return_level_1": (3.85, 5.15),
-        "roll_right": (5.15, 6.45),
-        "return_level_2": (6.45, 7.75),
-        "yaw_clockwise": (7.75, 10.75),
-        "return_level_3": (10.75, 12.75),
+        LEVEL: ((0, 0, 2048), (0, 0, 0)),
+        PITCH: ((-1448, 0, 1448), (0, 0, 0)),
+        ROLL: ((0, 1448, 1448), (0, 0, 0)),
     }
-    for name, (expected_start, expected_end) in expected.items():
-        actual_start, actual_end = starts[name]
-        assert actual_start <= expected_start + 0.1
-        assert actual_end >= expected_end - 0.1
+    for step, (accel, gyro) in expected.items():
+        assert select_step(fc, step)["step"] == step
+        response = fc.handle(MSP_RAW_IMU, b"", 1)
+        assert struct.unpack_from("<3h", response) == accel
+        assert struct.unpack_from("<3h", response, 6) == gyro
+        assert state(fc)["requests"][step] == 1
 
 
-def test_yaw_impulse_is_long_enough_to_cross_configurator_detection_threshold():
-    index = next(i for i, stage in enumerate(STAGES) if stage[0] == "yaw_clockwise")
-    preceding = sum(stage[1] for stage in STAGES[:index])
-    name, duration, _accel, gyro = STAGES[index]
-    assert name == "yaw_clockwise"
-    integrated_degrees = abs(gyro[2]) * duration / 20  # MSP poll interval 50 ms; Configurator integrates raw units.
-    assert integrated_degrees > 25
-    assert preceding < DURATION
-    assert duration >= 1.5
+def test_yaw_button_integrates_rotation_then_keeps_gravity_level(fc):
+    select_step(fc, YAW)
+    accel, gyro = imu_override(fc)
+    assert accel == (0, 0, 2048)
+    assert gyro == (0, 0, -400)
+    fc.board_alignment_step_started = time.monotonic() - YAW_PULSE_SECONDS - 0.1
+    accel, gyro = imu_override(fc)
+    assert accel == (0, 0, 2048)
+    assert gyro == (0, 0, 0)
+    assert state(fc)["yaw_pulse_done"]
+
+
+def test_step_remains_selected_until_next_button_and_stop_disables_override(fc):
+    select_step(fc, PITCH)
+    assert imu_override(fc)[0] == (-1448, 0, 1448)
+    select_step(fc, LEVEL)
+    assert imu_override(fc)[0] == (0, 0, 2048)
+    assert not stop(fc)["running"]
+    assert imu_override(fc) is None
 
 
 def test_set_board_alignment_from_configurator_is_persisted_and_read_back(fc):

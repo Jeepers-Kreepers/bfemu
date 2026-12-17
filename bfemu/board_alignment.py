@@ -1,27 +1,24 @@
-"""Timed virtual IMU gestures for Betaflight Configurator's board-alignment wizard.
-
-Start the stream from the bfemu Sensors page after pressing Start in Configurator.
-The normal MSP_RAW_IMU polling path then sees level, nose-down, roll-right and yaw
-samples; Configurator performs its own detection and writes its normal MSP setting.
-"""
+"""Discrete virtual IMU poses for Betaflight Configurator board-alignment wizard."""
 from __future__ import annotations
 
 import threading
 import time
 
-STAGES = (
-    # Durations mirror the Configurator wizard: flat settling, then short static
-    # tilt windows with level returns. The previous long stages delivered the yaw
-    # impulse only after the wizard had already reached its yaw step.
-    ("flat", 2.6, (0, 0, 2048), (0, 0, 0)),
-    ("pitch_down", 1.3, (-1448, 0, 1448), (0, 0, 0)),
-    ("return_level_1", 1.3, (0, 0, 2048), (0, 0, 0)),
-    ("roll_right", 1.3, (0, 1448, 1448), (0, 0, 0)),
-    ("return_level_2", 1.3, (0, 0, 2048), (0, 0, 0)),
-    ("yaw_clockwise", 3.0, (0, 0, 2048), (0, 0, -400)),
-    ("return_level_3", 2.0, (0, 0, 2048), (0, 0, 0)),
-)
-DURATION = sum(stage[1] for stage in STAGES)
+LEVEL = "level"
+PITCH = "pitch_down"
+ROLL = "roll_right"
+YAW = "yaw_clockwise"
+STEPS = (LEVEL, PITCH, ROLL, YAW)
+YAW_PULSE_SECONDS = 2.0
+
+
+# Accelerometer counts at 1 g ~= 2048. Tilt gestures are exactly 45 degrees.
+_POSES = {
+    LEVEL: ((0, 0, 2048), (0, 0, 0)),
+    PITCH: ((-1448, 0, 1448), (0, 0, 0)),
+    ROLL: ((0, 1448, 1448), (0, 0, 0)),
+    YAW: ((0, 0, 2048), (0, 0, -400)),
+}
 
 
 def _lock(fc):
@@ -29,66 +26,61 @@ def _lock(fc):
     if lock is None:
         lock = threading.RLock()
         fc.board_alignment_lock = lock
-        fc.board_alignment_started = None
-        fc.board_alignment_raw_requests = 0
+        fc.board_alignment_step = None
+        fc.board_alignment_step_started = None
+        fc.board_alignment_requests = {step: 0 for step in STEPS}
     return lock
 
 
-def start(fc):
+def select_step(fc, step):
+    if step not in STEPS:
+        raise ValueError("выберите один из шагов: горизонт, Pitch, Roll или Yaw")
     if fc.sensor_config.get("acc_hardware", 1) == 1:
         raise ValueError("включите акселерометр во вкладке Sensors")
     with _lock(fc):
-        fc.board_alignment_started = time.monotonic()
-        fc.board_alignment_raw_requests = 0
+        fc.board_alignment_step = step
+        fc.board_alignment_step_started = time.monotonic()
     return state(fc)
 
 
 def stop(fc):
     with _lock(fc):
-        fc.board_alignment_started = None
+        fc.board_alignment_step = None
+        fc.board_alignment_step_started = None
     return state(fc)
 
 
 def imu_override(fc):
-    """Called from MSP_RAW_IMU. Return (accel, gyro) for this timed gesture, or None."""
+    """Supply the currently selected static pose during Configurator MSP_RAW_IMU polls."""
     with _lock(fc):
-        started = fc.board_alignment_started
-        if started is None:
+        step = fc.board_alignment_step
+        started = fc.board_alignment_step_started
+        if step is None:
             return None
-        elapsed = time.monotonic() - started
-        if elapsed >= DURATION:
-            fc.board_alignment_started = None
-            return None
-        fc.board_alignment_raw_requests += 1
-        for name, duration, accel, gyro in STAGES:
-            if elapsed < duration:
-                return accel, gyro
-            elapsed -= duration
-    return None
+        fc.board_alignment_requests[step] += 1
+        accel, gyro = _POSES[step]
+        if step == YAW and time.monotonic() - started >= YAW_PULSE_SECONDS:
+            # End the rotation after a sufficiently large integrated yaw angle;
+            # leave gravity level while Configurator waits for the final settle.
+            gyro = (0, 0, 0)
+        return accel, gyro
 
 
 def state(fc):
     with _lock(fc):
-        started = fc.board_alignment_started
-        requests = fc.board_alignment_raw_requests
-    if started is None:
-        return {"running": False, "stage": None, "stage_index": None,
-                "stage_count": len(STAGES), "progress": 100 if requests else 0,
-                "requests": requests, "remaining": 0,
-                "alignment": [fc.settings.get(key, 0) for key in
-                              ("align_board_roll", "align_board_pitch", "align_board_yaw")]}
-    elapsed = max(0.0, time.monotonic() - started)
-    remaining = max(0.0, DURATION - elapsed)
-    cursor = 0.0
-    stage_index = len(STAGES) - 1
-    stage_name = STAGES[-1][0]
-    for index, (name, duration, _, _) in enumerate(STAGES):
-        if elapsed < cursor + duration:
-            stage_index, stage_name = index, name
-            break
-        cursor += duration
-    return {"running": True, "stage": stage_name, "stage_index": stage_index,
-            "stage_count": len(STAGES), "progress": min(100, round(elapsed / DURATION * 100)),
-            "requests": requests, "remaining": round(remaining, 1),
-            "alignment": [fc.settings.get(key, 0) for key in
-                          ("align_board_roll", "align_board_pitch", "align_board_yaw")]}
+        step = fc.board_alignment_step
+        started = fc.board_alignment_step_started
+        requests = dict(fc.board_alignment_requests)
+    elapsed = 0.0 if started is None else max(0.0, time.monotonic() - started)
+    pulse_done = step == YAW and elapsed >= YAW_PULSE_SECONDS
+    return {
+        "running": step is not None,
+        "step": step,
+        "elapsed": round(elapsed, 1),
+        "pulse_remaining": round(max(0.0, YAW_PULSE_SECONDS - elapsed), 1) if step == YAW else 0,
+        "yaw_pulse_done": pulse_done,
+        "requests": requests,
+        "step_count": len(STEPS),
+        "alignment": [fc.settings.get(key, 0) for key in
+                      ("align_board_roll", "align_board_pitch", "align_board_yaw")],
+    }

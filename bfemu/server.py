@@ -1155,7 +1155,7 @@ class HttpMonitor:
                             raise ValueError("нужен JSON-объект")
                         from . import board_alignment as _board_alignment
                         action = data.get("action")
-                        if action == "start": result = _board_alignment.start(fc)
+                        if action == "step": result = _board_alignment.select_step(fc, data.get("step"))
                         elif action == "stop": result = _board_alignment.stop(fc)
                         else: raise ValueError("неизвестное действие Auto-Detect")
                     except (ValueError, TypeError) as exc:
