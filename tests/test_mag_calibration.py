@@ -1,5 +1,9 @@
+import math
+import struct
+
 import pytest
 
+from bfemu.fc_constants import MSP_ACC_CALIBRATION, MSP_ATTITUDE
 from bfemu.mag_calibration import (
     ZONE_COUNT, ZONE_CENTERS, ZONE_READINGS, fc_attitude, fc_mag_reading, reset, select_zone,
 )
@@ -20,14 +24,12 @@ def test_each_zone_changes_msp_attitude_direction_for_configurator_coverage():
     vectors = []
     for zone in range(ZONE_COUNT):
         select_zone(fc, zone)
-        roll, pitch, heading = fc_attitude(fc)
-        import math
+        _, pitch, heading = fc_attitude(fc)
         pitch, heading = math.radians(pitch), math.radians(heading)
         vectors.append((math.cos(pitch) * math.cos(heading),
                         math.cos(pitch) * math.sin(heading), math.sin(pitch)))
     assert len({tuple(round(axis, 5) for axis in v) for v in vectors}) == 20
     assert vectors == pytest.approx(ZONE_CENTERS, abs=1e-9)
-    assert len({tuple(round(axis, 6) for axis in v) for v in vectors}) == 20
 
 
 def test_zone_is_counted_only_when_fc_serves_msp_magnetometer_sample():
@@ -60,6 +62,19 @@ def test_select_rejects_invalid_zone_or_missing_sensor():
     fc.sensor_config["mag_hardware"] = 1
     with pytest.raises(ValueError):
         select_zone(fc, 0)
+
+
+def test_acc_calibration_releases_synthetic_mag_attitude_and_returns_model_to_level(fc):
+    from bfemu.mag_calibration import session_state
+
+    select_zone(fc, 1)
+    for _ in range(3):
+        fc_mag_reading(fc)
+    assert fc_attitude(fc)[1] != 0
+    fc.handle(MSP_ACC_CALIBRATION, b"", 1)
+    assert fc_attitude(fc) == (0.0, 0.0, 0.0)
+    assert session_state(fc)["covered"] == 1
+    assert struct.unpack("<3h", fc.handle(MSP_ATTITUDE, b"", 1)) == (0, 0, 0)
 
 
 def test_reset_clears_zone_progress():

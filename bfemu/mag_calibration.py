@@ -58,6 +58,13 @@ def select_zone(fc, zone):
     return session_state(fc)
 
 
+def release_zone(fc):
+    """Stop injecting the selected MAG test direction but preserve covered zones."""
+    with _ensure_session(fc):
+        fc.mag_calibration_active_zone = None
+    return session_state(fc)
+
+
 def fc_attitude(fc):
     """Return an orientation whose nose direction matches the selected coverage cell.
 

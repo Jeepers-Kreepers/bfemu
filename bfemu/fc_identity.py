@@ -108,6 +108,11 @@ class IdentityMixin:
 
         Configurator ждёт, что флаг «акселерометр не откалиброван» в MSP_BOARD_INFO снимется.
         """
+        # The MAG guided-coverage mode uses synthetic attitude vectors. Once the
+        # user switches to accelerometer calibration, release that temporary pose
+        # so the setup model returns to neutral instead of keeping (for example) 20.9° pitch.
+        from .mag_calibration import release_zone
+        release_zone(self)
         if not self.acc_calibrated:
             self.acc_calibration_until = time.time() + 1.0
             self._log("[FC] калибровка акселерометра запущена (≈1 с, как на железе)")
