@@ -1,7 +1,7 @@
 import struct
 import time
 
-from bfemu.board_alignment import LEVEL, PITCH, ROLL, YAW, YAW_PULSE_SECONDS, imu_override, select_step, state, stop
+from bfemu.board_alignment import LEVEL, PITCH, ROLL, YAW, TILT_PULSE_SECONDS, YAW_PULSE_SECONDS, imu_override, select_step, state, stop
 from bfemu.fc_constants import MSP_BOARD_ALIGNMENT_CONFIG, MSP_RAW_IMU, MSP_SET_BOARD_ALIGNMENT_CONFIG
 
 
@@ -20,6 +20,15 @@ def test_four_discrete_steps_feed_configurator_imu(fc):
         assert state(fc)["requests"][step] == 1
 
 
+def test_pitch_and_roll_buttons_auto_return_to_level_after_capture_window(fc):
+    for step, tilted in ((PITCH, (-1448, 0, 1448)), (ROLL, (0, 1448, 1448))):
+        select_step(fc, step)
+        assert imu_override(fc)[0] == tilted
+        fc.board_alignment_step_started = time.monotonic() - TILT_PULSE_SECONDS - 0.1
+        assert imu_override(fc) == ((0, 0, 2048), (0, 0, 0))
+        assert state(fc)["gesture_done"]
+
+
 def test_yaw_button_integrates_rotation_then_keeps_gravity_level(fc):
     select_step(fc, YAW)
     accel, gyro = imu_override(fc)
@@ -29,7 +38,7 @@ def test_yaw_button_integrates_rotation_then_keeps_gravity_level(fc):
     accel, gyro = imu_override(fc)
     assert accel == (0, 0, 2048)
     assert gyro == (0, 0, 0)
-    assert state(fc)["yaw_pulse_done"]
+    assert state(fc)["gesture_done"]
 
 
 def test_step_remains_selected_until_next_button_and_stop_disables_override(fc):

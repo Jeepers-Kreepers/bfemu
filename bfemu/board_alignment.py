@@ -10,6 +10,7 @@ ROLL = "roll_right"
 YAW = "yaw_clockwise"
 STEPS = (LEVEL, PITCH, ROLL, YAW)
 YAW_PULSE_SECONDS = 2.0
+TILT_PULSE_SECONDS = 2.0
 
 
 # Accelerometer counts at 1 g ~= 2048. Tilt gestures are exactly 45 degrees.
@@ -59,7 +60,12 @@ def imu_override(fc):
             return None
         fc.board_alignment_requests[step] += 1
         accel, gyro = _POSES[step]
-        if step == YAW and time.monotonic() - started >= YAW_PULSE_SECONDS:
+        elapsed = time.monotonic() - started
+        if step in (PITCH, ROLL) and elapsed >= TILT_PULSE_SECONDS:
+            # A discrete Pitch/Roll click is a complete gesture: after enough IMU
+            # samples for Configurator to capture it, return to level automatically.
+            accel, gyro = _POSES[LEVEL]
+        elif step == YAW and elapsed >= YAW_PULSE_SECONDS:
             # End the rotation after a sufficiently large integrated yaw angle;
             # leave gravity level while Configurator waits for the final settle.
             gyro = (0, 0, 0)
@@ -72,13 +78,14 @@ def state(fc):
         started = fc.board_alignment_step_started
         requests = dict(fc.board_alignment_requests)
     elapsed = 0.0 if started is None else max(0.0, time.monotonic() - started)
-    pulse_done = step == YAW and elapsed >= YAW_PULSE_SECONDS
+    pulse_duration = TILT_PULSE_SECONDS if step in (PITCH, ROLL) else YAW_PULSE_SECONDS
+    pulse_done = step in (PITCH, ROLL, YAW) and elapsed >= pulse_duration
     return {
         "running": step is not None,
         "step": step,
         "elapsed": round(elapsed, 1),
-        "pulse_remaining": round(max(0.0, YAW_PULSE_SECONDS - elapsed), 1) if step == YAW else 0,
-        "yaw_pulse_done": pulse_done,
+        "pulse_remaining": round(max(0.0, pulse_duration - elapsed), 1) if step in (PITCH, ROLL, YAW) else 0,
+        "gesture_done": pulse_done,
         "requests": requests,
         "step_count": len(STEPS),
         "alignment": [fc.settings.get(key, 0) for key in
