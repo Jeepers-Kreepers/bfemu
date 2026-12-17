@@ -13,13 +13,13 @@ STAGES = (
     # Durations mirror the Configurator wizard: flat settling, then short static
     # tilt windows with level returns. The previous long stages delivered the yaw
     # impulse only after the wizard had already reached its yaw step.
-    ("flat", 2.5, (0, 0, 2048), (0, 0, 0)),
-    ("pitch_down", 0.9, (-1448, 0, 1448), (0, 0, 0)),
-    ("return_level_1", 0.9, (0, 0, 2048), (0, 0, 0)),
-    ("roll_right", 0.9, (0, 1448, 1448), (0, 0, 0)),
-    ("return_level_2", 0.9, (0, 0, 2048), (0, 0, 0)),
+    ("flat", 2.6, (0, 0, 2048), (0, 0, 0)),
+    ("pitch_down", 1.3, (-1448, 0, 1448), (0, 0, 0)),
+    ("return_level_1", 1.3, (0, 0, 2048), (0, 0, 0)),
+    ("roll_right", 1.3, (0, 1448, 1448), (0, 0, 0)),
+    ("return_level_2", 1.3, (0, 0, 2048), (0, 0, 0)),
     ("yaw_clockwise", 3.0, (0, 0, 2048), (0, 0, -400)),
-    ("return_level_3", 1.0, (0, 0, 2048), (0, 0, 0)),
+    ("return_level_3", 2.0, (0, 0, 2048), (0, 0, 0)),
 )
 DURATION = sum(stage[1] for stage in STAGES)
 
